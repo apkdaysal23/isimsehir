@@ -1,0 +1,4424 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#faf6ee" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>İsim Şehir — Nostaljik Kelime Oyunu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #faf6ee;
+      --paper-card: #fffdf8;
+      --paper-alt: #f3ecde;
+      --line-blue: rgba(59, 130, 246, 0.13);
+      --margin-red: rgba(220, 38, 38, 0.35);
+      --ink: #1e293b;
+      --ink-muted: #64748b;
+      --ink-soft: #94a3b8;
+      --pen-blue: #1d4ed8;
+      --pen-blue-soft: #dbeafe;
+      --stamp-red: #dc2626;
+      --stamp-red-soft: #fee2e2;
+      --stamp-green: #059669;
+      --stamp-green-soft: #d1fae5;
+      --stamp-amber: #d97706;
+      --stamp-amber-soft: #fef3c7;
+      --border: #dfd6c5;
+      --border-strong: #c8bca6;
+      --shadow-sm: 0 2px 6px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 8px 24px rgba(30, 41, 59, 0.08);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-hand: 'Caveat', 'Segoe Print', cursive, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, transparent 44px, var(--margin-red) 44px, var(--margin-red) 45.5px, transparent 45.5px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, var(--line-blue) 31px, var(--line-blue) 32px);
+      background-attachment: fixed;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 640px) {
+      html, body {
+        background-image:
+          repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, var(--line-blue) 31px, var(--line-blue) 32px);
+      }
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .app-shell {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(44px, env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: max(8px, env(safe-area-inset-top)) 10px max(32px, env(safe-area-inset-bottom));
+      }
+      .card {
+        padding: 14px;
+      }
+      .topbar {
+        padding: 8px 10px;
+        top: 6px;
+        margin-bottom: 12px;
+      }
+      .brand-text h1 {
+        font-size: 21px;
+      }
+      .user-pill {
+        max-width: 118px;
+        font-size: 11px;
+        padding: 3px 8px 3px 4px;
+      }
+      .play-hud {
+        top: 60px;
+        padding: 10px;
+        gap: 9px;
+      }
+      .hud-letter {
+        width: 42px;
+        height: 42px;
+        font-size: 28px;
+      }
+      .room-code-big {
+        font-size: 22px;
+        letter-spacing: 4px;
+      }
+      .answer-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .answer-row > .row-gap {
+        justify-content: flex-end;
+      }
+      .hand-title {
+        font-size: 25px;
+      }
+    }
+
+    /* Spinner & Loading */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Live Players Strip during game */
+    .live-players-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .live-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--paper-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .live-chip.ready {
+      background: var(--stamp-green-soft);
+      border-color: rgba(5, 150, 105, 0.35);
+      color: #065f46;
+    }
+
+    .live-chip.disconnected {
+      background: var(--stamp-red-soft);
+      border-color: rgba(220, 38, 38, 0.35);
+      color: #991b1b;
+    }
+
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--stamp-green-soft);
+      color: #065f46;
+      border: 1px solid rgba(5, 150, 105, 0.3);
+    }
+
+    .suspect-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--stamp-amber-soft);
+      color: #92400e;
+      border: 1px solid rgba(217, 119, 6, 0.3);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: var(--paper);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transform: rotate(-3deg);
+      box-shadow: 2.5px 2.5px 0 var(--pen-blue);
+    }
+
+    .svg-icon {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .icon-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .avatar-svg-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-hand);
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: 0.3px;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px 4px 5px;
+      background: var(--paper-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .user-pill-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--paper-card);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--pen-blue);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--paper-card);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover { background: var(--paper-alt); }
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlide 0.22s ease;
+    }
+    .view.active { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .card-paper-tab::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 24px;
+      width: 64px;
+      height: 10px;
+      background: rgba(217, 119, 6, 0.25);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      border-radius: 3px;
+      transform: rotate(-1.5deg);
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hand-title {
+      font-family: var(--font-hand);
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+
+    .muted {
+      color: var(--ink-muted);
+      font-size: 13px;
+      margin: 0;
+    }
+
+    /* Forms & Inputs */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--ink-muted);
+    }
+
+    .input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus {
+      border-color: var(--pen-blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .input-code {
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      font-weight: 800;
+      text-align: center;
+      font-size: 20px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease, opacity 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--pen-blue);
+      color: #fff;
+      box-shadow: 0 3px 0 #1e3a8a;
+    }
+    .btn-primary:hover:not(:disabled) { background: #1e40af; }
+
+    .btn-ink {
+      background: var(--ink);
+      color: var(--paper);
+      box-shadow: 0 3px 0 #0f172a;
+    }
+    .btn-ink:hover:not(:disabled) { background: #0f172a; }
+
+    .btn-success {
+      background: var(--stamp-green);
+      color: #fff;
+      box-shadow: 0 3px 0 #065f46;
+    }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+
+    .btn-danger {
+      background: var(--stamp-red);
+      color: #fff;
+      box-shadow: 0 3px 0 #991b1b;
+    }
+
+    .btn-outline {
+      background: var(--paper-card);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--paper-alt); }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .btn-block { width: 100%; }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--paper-alt);
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      min-height: 38px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--paper-card);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Avatar Picker */
+    .avatar-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .avatar-opt {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .avatar-opt.selected {
+      border-color: var(--pen-blue);
+      background: var(--pen-blue-soft);
+      color: var(--pen-blue);
+      transform: scale(1.06);
+    }
+
+    /* Grid Helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Home Mode Cards */
+    .mode-card {
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .mode-card:hover {
+      border-color: var(--pen-blue);
+      transform: translateY(-2px);
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .badge-blue { background: var(--pen-blue-soft); color: var(--pen-blue); }
+    .badge-green { background: var(--stamp-green-soft); color: var(--stamp-green); }
+    .badge-amber { background: var(--stamp-amber-soft); color: var(--stamp-amber); }
+    .badge-red { background: var(--stamp-red-soft); color: var(--stamp-red); }
+    .badge-ink { background: var(--paper-alt); color: var(--ink); border: 1px solid var(--border); }
+
+    /* Category Pills */
+    .cat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      min-height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s;
+    }
+
+    .cat-chip.selected {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .cat-chip.readonly {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    /* Lobby Player Slots */
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .player-row.empty {
+      border-style: dashed;
+      background: rgba(255, 255, 255, 0.45);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .player-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--paper-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .player-avatar.is-bot {
+      background: var(--stamp-green-soft);
+      border-color: rgba(5, 150, 105, 0.35);
+      color: var(--stamp-green);
+    }
+
+    .rank-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      background: var(--paper-alt);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .rank-badge.r1 { background: #fef3c7; color: #b45309; border-color: #f59e0b; }
+    .rank-badge.r2 { background: #f1f5f9; color: #475569; border-color: #94a3b8; }
+    .rank-badge.r3 { background: #ffedd5; color: #9a3412; border-color: #fb923c; }
+
+    .podium-hero-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 8px;
+      border-radius: 20px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #d97706;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.2);
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-online { background: var(--stamp-green); box-shadow: 0 0 0 3px var(--stamp-green-soft); }
+    .dot-offline { background: var(--stamp-amber); box-shadow: 0 0 0 3px var(--stamp-amber-soft); }
+
+    /* Room Code Box */
+    .room-code-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--paper-alt);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    .room-code-big {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      color: var(--pen-blue);
+      font-family: monospace;
+    }
+
+    /* Letter Wheel */
+    .wheel-stage {
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .letter-stamp {
+      width: 128px;
+      height: 128px;
+      margin: 18px auto;
+      border-radius: 24px;
+      border: 4px solid var(--ink);
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-hand);
+      font-size: 76px;
+      font-weight: 700;
+      color: var(--stamp-red);
+      box-shadow: 5px 5px 0 var(--ink);
+      transition: transform 0.15s ease;
+    }
+
+    .letter-stamp.pop {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    /* Playing HUD & Sheet */
+    .play-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 66px;
+      z-index: 30;
+    }
+
+    .hud-letter {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--stamp-red-soft);
+      border: 2px solid var(--stamp-red);
+      color: var(--stamp-red);
+      font-family: var(--font-hand);
+      font-size: 32px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .hud-timer-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hud-timer-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .timer-bar {
+      height: 9px;
+      background: var(--paper-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--pen-blue);
+      transition: width 0.25s linear, background 0.25s;
+    }
+
+    .timer-fill.urgent { background: var(--stamp-red); }
+
+    .notebook-sheet {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-input-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cat-input-card.valid-start {
+      border-color: var(--stamp-green);
+      background: #fafffc;
+    }
+
+    .cat-input-card.bad-start {
+      border-color: var(--stamp-red);
+      background: #fffafa;
+    }
+
+    .cat-input-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Waiting Ready Area */
+    .ready-wait-box {
+      text-align: center;
+      padding: 20px 16px;
+      background: var(--stamp-green-soft);
+      border: 1.5px solid var(--stamp-green);
+      border-radius: var(--radius);
+    }
+
+    .ready-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Review Cards */
+    .review-cat-card {
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .review-cat-header {
+      font-size: 15px;
+      font-weight: 800;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .answer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      margin-bottom: 7px;
+    }
+
+    .answer-row:last-child { margin-bottom: 0; }
+    .answer-row.rejected {
+      background: var(--stamp-red-soft);
+      border-color: rgba(220, 38, 38, 0.35);
+      opacity: 0.85;
+    }
+    .answer-row.duplicate {
+      border-left: 4px solid var(--stamp-amber);
+    }
+    .answer-row.unique-valid {
+      border-left: 4px solid var(--stamp-green);
+    }
+
+    .answer-word {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .answer-word.crossed {
+      text-decoration: line-through;
+      color: var(--stamp-red);
+    }
+
+    .stamp-score {
+      font-family: var(--font-hand);
+      font-size: 20px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 8px;
+      border: 1.5px solid currentColor;
+      transform: rotate(-3deg);
+      flex-shrink: 0;
+    }
+    .score-10 { color: var(--stamp-green); background: var(--stamp-green-soft); }
+    .score-5 { color: var(--stamp-amber); background: var(--stamp-amber-soft); }
+    .score-0 { color: var(--stamp-red); background: var(--stamp-red-soft); }
+
+    .vote-btn {
+      min-height: 34px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .vote-btn.voted-reject {
+      background: var(--stamp-red);
+      color: #fff;
+      border-color: var(--stamp-red);
+    }
+
+    /* Scoreboard / Podium */
+    .podium-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .podium-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #fff;
+      border: 1.5px solid var(--border);
+    }
+
+    .podium-row.rank-1 {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+    }
+
+    /* Toast & Banner */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      animation: fadeSlide 0.2s ease;
+    }
+    .toast.error { background: var(--stamp-red); color: #fff; }
+    .toast.success { background: var(--stamp-green); color: #fff; }
+
+    .reconnect-banner {
+      background: var(--stamp-amber-soft);
+      border: 1.5px solid var(--stamp-amber);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .row-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    select.input {
+      appearance: auto;
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
+            <path d="m15 5 3 3"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>İsim Şehir</h1>
+          <div class="brand-sub">
+            <span id="conn-status-dot" class="status-dot dot-offline"></span>
+            <span id="conn-status-badge">Bağlanıyor...</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="user-pill" class="user-pill hidden">
+          <span id="user-pill-avatar" class="user-pill-avatar"></span>
+          <span id="user-pill-name">Oyuncu</span>
+        </div>
+        <button id="btn-sound" class="icon-btn" title="Sesi Aç/Kapat" type="button"></button>
+        <button id="btn-logout" class="icon-btn hidden" title="Çıkış Yap" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Reconnect Banner -->
+    <div id="reconnect-banner" class="reconnect-banner hidden">
+      <span id="reconnect-text">Devam eden bir online odan var!</span>
+      <div class="row-gap">
+        <button id="btn-rejoin-room" class="btn btn-primary btn-sm" type="button">Odaya Dön</button>
+        <button id="btn-dismiss-rejoin" class="btn btn-outline btn-sm" type="button">Yoksay</button>
+      </div>
+    </div>
+
+    <!-- VIEW: AUTH -->
+    <section id="view-auth" class="view active">
+      <div class="card card-paper-tab">
+        <h2 class="hand-title">Defterini Aç, Kalemi Kap!</h2>
+        <p class="muted">Online oynamak veya botlara karşı yarışmak için hesabına gir ya da misafir olarak devam et.</p>
+
+        <div class="tabs mt-16">
+          <button class="tab-btn active" data-auth-tab="login" type="button">Giriş Yap</button>
+          <button class="tab-btn" data-auth-tab="register" type="button">Kayıt Ol</button>
+          <button class="tab-btn" data-auth-tab="guest" type="button">Misafir</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="form-login">
+          <div class="field">
+            <label for="login-email">E-posta</label>
+            <input id="login-email" class="input" type="email" autocomplete="email" placeholder="ornek@mail.com" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Şifre</label>
+            <input id="login-password" class="input" type="password" autocomplete="current-password" placeholder="••••••" required />
+          </div>
+          <button id="btn-submit-login" class="btn btn-primary btn-block" type="submit">Giriş Yap</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="form-register" class="hidden">
+          <div class="field">
+            <label for="reg-nick">Rumuz (Oyuncu Adı)</label>
+            <input id="reg-nick" class="input" type="text" maxlength="18" placeholder="Örn: KalemŞör" required />
+          </div>
+          <div class="field">
+            <label for="reg-email">E-posta</label>
+            <input id="reg-email" class="input" type="email" autocomplete="email" placeholder="ornek@mail.com" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Şifre (En az 6 karakter)</label>
+            <input id="reg-password" class="input" type="password" minlength="6" autocomplete="new-password" placeholder="••••••" required />
+          </div>
+          <div class="field">
+            <label>Avatar Seç</label>
+            <div class="avatar-grid" data-avatar-picker="reg"></div>
+          </div>
+          <button id="btn-submit-register" class="btn btn-success btn-block" type="submit">Hesap Oluştur ve Başla</button>
+        </form>
+
+        <!-- Guest Form -->
+        <form id="form-guest" class="hidden">
+          <div class="field">
+            <label for="guest-nick">Misafir Rumuzu</label>
+            <input id="guest-nick" class="input" type="text" maxlength="18" placeholder="Oyunda görünecek adın" required />
+          </div>
+          <div class="field">
+            <label>Avatar Seç</label>
+            <div class="avatar-grid" data-avatar-picker="guest"></div>
+          </div>
+          <p class="muted" style="margin-bottom: 12px;">Misafir olarak online oda kurabilir, odalara katılabilir ve botlara karşı oynayabilirsin.</p>
+          <button id="btn-submit-guest" class="btn btn-ink btn-block" type="submit">Misafir Olarak Gir</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW: HOME -->
+    <section id="view-home" class="view">
+      <div class="card card-paper-tab">
+        <div class="row-between">
+          <div>
+            <h2 class="hand-title">Hoş Geldin, <span id="home-nick">Oyuncu</span>!</h2>
+            <p class="muted">Bugün arkadaşlarınla mı kapışacaksın yoksa botlara karşı mı antrenman yapacaksın?</p>
+          </div>
+          <span id="dict-stats-badge" class="mode-badge badge-ink">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
+            <span>Sözlük Hazır</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="mode-card">
+          <div>
+            <span class="mode-badge badge-blue">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+              Online Çok Oyunculu
+            </span>
+            <h3 class="card-title mt-8">Oda Kur</h3>
+            <p class="muted">En fazla 4 kişilik (insan + bot) masa aç. Kategorileri, süreyi ve kuralları yönetici olarak sen belirle.</p>
+          </div>
+          <button id="btn-create-room" class="btn btn-primary btn-block" type="button">Yeni Oda Oluştur</button>
+        </div>
+
+        <div class="mode-card">
+          <div>
+            <span class="mode-badge badge-amber">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+              Davet Koduyla
+            </span>
+            <h3 class="card-title mt-8">Odaya Katıl</h3>
+            <p class="muted">Arkadaşının paylaştığı 5 haneli oda kodunu girerek mevcut oyuna katıl veya düştüysen geri dön.</p>
+          </div>
+          <div class="row-gap">
+            <input id="join-code-input" class="input input-code" type="text" maxlength="6" placeholder="KOD" style="flex:1;" />
+            <button id="btn-join-room" class="btn btn-ink" type="button">Katıl</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-card">
+        <div class="row-between">
+          <div>
+            <span class="mode-badge badge-green">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="12" x="3" y="8" rx="2"/><path d="M12 8V4H8"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+              Çevrimdışı / Tek Oyunculu
+            </span>
+            <h3 class="card-title mt-8">Botlara Karşı Oyna</h3>
+            <p class="muted">İnternet olmadan bile Kolay, Orta veya Zor botlara karşı kategorilerini seçip yarış. Kategori dışı veya alakasız kelimeler bot modunda otomatik elenir!</p>
+          </div>
+          <button id="btn-open-bot-setup" class="btn btn-success" type="button">Bot Maçı Kur →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Kısa Kurallar
+        </h3>
+        <p class="muted">
+          • <strong>Puanlama:</strong> Benzersiz geçerli cevap <strong>10 puan</strong>, aynı geçerli cevap <strong>5 puan</strong>, boş veya yanlış/kategori dışı cevap <strong>0 puan</strong>.<br />
+          • <strong>Hazırım:</strong> Bitiren "Hazırım" diyerek bekleme alanına geçer; tüm aktif oyuncular hazır olunca süre beklenmeden değerlendirmeye geçilir.<br />
+          • <strong>Bağlantı Koruması:</strong> Yönetici düşerse sıra katılma zamanına göre sonraki oyuncuya geçer. Sekme değişimi veya kopmalarda <strong>60 saniye</strong> geri dönüş hakkı vardır.
+        </p>
+      </div>
+    </section>
+
+    <!-- VIEW: BOT SETUP -->
+    <section id="view-bot-setup" class="view">
+      <div class="card card-paper-tab">
+        <div class="row-between">
+          <div>
+            <h2 class="hand-title">Bot Maçı Ayarları</h2>
+            <p class="muted">Kategorilerini ve rakiplerinin zorluğunu seç.</p>
+          </div>
+          <button id="btn-bot-back" class="btn btn-outline btn-sm" type="button">← Geri</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <div class="row-between">
+            <label>Kategoriler (<span id="bot-cat-count">4</span>/10)</label>
+            <div class="row-gap">
+              <button class="btn btn-outline btn-sm" data-cat-preset="classic" data-target="bot" type="button">Klasik 4</button>
+              <button class="btn btn-outline btn-sm" data-cat-preset="all" data-target="bot" type="button">Tümü</button>
+            </div>
+          </div>
+          <div id="bot-cat-picker" class="cat-grid"></div>
+        </div>
+
+        <div class="grid-2 mt-12">
+          <div class="field">
+            <label for="bot-rounds">Tur Sayısı</label>
+            <select id="bot-rounds" class="input">
+              <option value="3">3 Tur</option>
+              <option value="5" selected>5 Tur</option>
+              <option value="7">7 Tur</option>
+              <option value="10">10 Tur</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bot-duration">Tur Süresi</label>
+            <select id="bot-duration" class="input">
+              <option value="45">45 Saniye</option>
+              <option value="60" selected>60 Saniye</option>
+              <option value="90">90 Saniye</option>
+              <option value="120">120 Saniye</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bot-count">Bot Sayısı (Max 3 Bot + Sen = 4)</label>
+            <select id="bot-count" class="input">
+              <option value="1">1 Bot</option>
+              <option value="2" selected>2 Bot</option>
+              <option value="3">3 Bot</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bot-difficulty">Bot Zorluğu</label>
+            <select id="bot-difficulty" class="input">
+              <option value="easy">Kolay (Yavaş &amp; Basit)</option>
+              <option value="medium" selected>Orta (Dengeli)</option>
+              <option value="hard">Zor (Hızlı &amp; Nadir Kelimeler)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-row mt-8">
+          <span>Zor Harfleri Hariç Tut (I, J, Ö, Ü, V, Z — Ğ hep hariç)</span>
+          <input id="bot-exclude-hard" type="checkbox" checked style="width:20px;height:20px;cursor:pointer;" />
+        </div>
+
+        <button id="btn-start-bot-game" class="btn btn-success btn-block mt-16" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <span>Oyunu Başlat</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW: ONLINE LOBBY -->
+    <section id="view-lobby" class="view">
+      <div class="card card-paper-tab">
+        <div class="room-code-banner">
+          <div>
+            <div class="muted" style="font-size:11px;font-weight:800;text-transform:uppercase;">Oda Kodu</div>
+            <div id="lobby-room-code" class="room-code-big">-----</div>
+          </div>
+          <div class="row-gap">
+            <button id="btn-copy-code" class="btn btn-outline btn-sm" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span>Kodu Kopyala</span>
+            </button>
+            <button id="btn-copy-link" class="btn btn-outline btn-sm" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>Davet Linki</span>
+            </button>
+            <button id="btn-leave-lobby" class="btn btn-danger btn-sm" type="button">Odadan Çık</button>
+          </div>
+        </div>
+
+        <div class="mt-16">
+          <div class="row-between">
+            <h3 class="card-title">Masadakiler (<span id="lobby-player-count">0</span>/4)</h3>
+            <span id="lobby-role-badge" class="mode-badge badge-blue">Oyuncu</span>
+          </div>
+          <div id="lobby-players" class="player-list mt-8"></div>
+
+          <!-- Host Bot Add Control -->
+          <div id="lobby-bot-controls" class="card mt-12 hidden" style="padding:12px;background:var(--paper);">
+            <div class="row-between">
+              <strong class="icon-inline" style="font-size:13px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="12" x="3" y="8" rx="2"/><path d="M12 8V4H8"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                <span>Odaya Bot Ekle (Boş Koltuklara)</span>
+              </strong>
+              <div class="row-gap">
+                <select id="lobby-add-bot-diff" class="input" style="min-height:36px;padding:4px 8px;width:auto;font-size:13px;">
+                  <option value="easy">Kolay Bot</option>
+                  <option value="medium" selected>Orta Bot</option>
+                  <option value="hard">Zor Bot</option>
+                </select>
+                <button id="btn-lobby-add-bot" class="btn btn-ink btn-sm" type="button">+ Bot Ekle</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Settings Section (Editable only by Host) -->
+        <div>
+          <div class="row-between">
+            <h3 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Oyun Ayarları</span>
+            </h3>
+            <span id="settings-lock-note" class="muted">Sadece oda yöneticisi düzenleyebilir</span>
+          </div>
+
+          <div class="field mt-8">
+            <div class="row-between">
+              <label>Seçili Kategoriler (<span id="lobby-cat-count">4</span>/10)</label>
+              <div id="lobby-cat-presets" class="row-gap hidden">
+                <button class="btn btn-outline btn-sm" data-cat-preset="classic" data-target="lobby" type="button">Klasik 4</button>
+                <button class="btn btn-outline btn-sm" data-cat-preset="all" data-target="lobby" type="button">Tümü</button>
+              </div>
+            </div>
+            <div id="lobby-cat-picker" class="cat-grid"></div>
+          </div>
+
+          <div class="grid-2 mt-12">
+            <div class="field">
+              <label for="lobby-rounds">Tur Sayısı</label>
+              <select id="lobby-rounds" class="input">
+                <option value="3">3 Tur</option>
+                <option value="5">5 Tur</option>
+                <option value="7">7 Tur</option>
+                <option value="10">10 Tur</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lobby-duration">Tur Süresi</label>
+              <select id="lobby-duration" class="input">
+                <option value="45">45 Saniye</option>
+                <option value="60">60 Saniye</option>
+                <option value="90">90 Saniye</option>
+                <option value="120">120 Saniye</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <span>Zor Harfleri Hariç Tut (I, J, Ö, Ü, V, Z — Ğ hep hariç)</span>
+            <input id="lobby-exclude-hard" type="checkbox" style="width:20px;height:20px;cursor:pointer;" />
+          </div>
+        </div>
+
+        <button id="btn-start-online-game" class="btn btn-success btn-block mt-16 hidden" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <span>Oyunu Başlat</span>
+        </button>
+        <p id="lobby-wait-host-msg" class="muted mt-12" style="text-align:center;">Oda yöneticisinin oyunu başlatması bekleniyor...</p>
+      </div>
+    </section>
+
+    <!-- VIEW: LETTER DRAWING -->
+    <section id="view-drawing" class="view">
+      <div class="card wheel-stage">
+        <span class="mode-badge badge-ink" style="margin:0 auto;">Tur <span id="draw-round-num">1</span> / <span id="draw-round-total">5</span></span>
+        <h2 class="hand-title mt-8">Harf Çekiliyor...</h2>
+        <div id="wheel-letter-box" class="letter-stamp">?</div>
+        <p id="wheel-subtext" class="muted">Kalemini hazırla!</p>
+      </div>
+      <div id="drawing-live-players" class="live-players-strip hidden"></div>
+    </section>
+
+    <!-- VIEW: PLAYING -->
+    <section id="view-playing" class="view">
+      <div class="play-hud">
+        <div id="hud-letter" class="hud-letter">A</div>
+        <div class="hud-timer-wrap">
+          <div class="hud-timer-top">
+            <span>Tur <span id="hud-round">1/5</span></span>
+            <span id="hud-seconds">60 sn</span>
+          </div>
+          <div class="timer-bar">
+            <div id="hud-timer-fill" class="timer-fill"></div>
+          </div>
+        </div>
+        <button id="btn-ready-round" class="btn btn-success btn-sm" type="button">Hazırım</button>
+      </div>
+
+      <!-- Live Room Players Bar (Online) -->
+      <div id="playing-live-players" class="live-players-strip hidden"></div>
+
+      <!-- Active Form -->
+      <div id="playing-form-wrap" class="notebook-sheet"></div>
+
+      <!-- Ready Waiting Area -->
+      <div id="playing-waiting-wrap" class="ready-wait-box hidden">
+        <h3 class="hand-title" style="color:var(--stamp-green);">Hazırsın! Kalemi Bıraktın</h3>
+        <p class="muted">Süre dolduğunda veya odadaki herkes "Hazırım" dediğinde değerlendirme ekranına geçilecek.</p>
+        <div id="ready-players-pills" class="ready-pills"></div>
+        <div id="my-submitted-preview" class="card mt-12" style="text-align:left;padding:12px;"></div>
+      </div>
+
+      <div class="row-between mt-8">
+        <span class="muted" id="playing-filled-status">0 / 0 kategori doldu</span>
+        <button id="btn-leave-midgame" class="btn btn-outline btn-sm" type="button">Oyundan Çık</button>
+      </div>
+    </section>
+
+    <!-- VIEW: REVIEW -->
+    <section id="view-review" class="view">
+      <div class="card card-paper-tab">
+        <div class="row-between">
+          <div>
+            <h2 class="hand-title">Tur <span id="review-round-num">1</span> Değerlendirmesi</h2>
+            <p class="muted">Harf: <strong id="review-letter" style="color:var(--stamp-red);font-size:16px;">A</strong> — Sözlükte ve sistemde kesin doğrulanan cevaplar kilitlidir; yalnızca şüpheli veya sözlük dışı cevaplara itiraz edilebilir.</p>
+          </div>
+          <button id="btn-confirm-review" class="btn btn-primary" type="button">Puanları Onayla</button>
+        </div>
+        <div id="review-ready-status" class="ready-pills" style="justify-content:flex-start;"></div>
+      </div>
+
+      <div id="review-categories-list" class="notebook-sheet"></div>
+    </section>
+
+    <!-- VIEW: ROUND SUMMARY -->
+    <section id="view-summary" class="view">
+      <div class="card card-paper-tab">
+        <h2 class="hand-title">Tur <span id="summary-round-num">1</span> Sıralaması</h2>
+        <p class="muted">Puanlar eklendi ve onaylanan yeni kelimeler sözlüğe işlendi.</p>
+        <div id="summary-board" class="podium-grid mt-12"></div>
+        <div class="mt-16">
+          <button id="btn-next-round" class="btn btn-primary btn-block hidden" type="button">Sonraki Tura Geç →</button>
+          <p id="summary-wait-msg" class="muted" style="text-align:center;">Yöneticinin sonraki turu başlatması bekleniyor...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: PODIUM -->
+    <section id="view-podium" class="view">
+      <div class="card card-paper-tab" style="text-align:center;">
+        <div class="podium-hero-icon" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <h2 class="hand-title">Oyun Bitti!</h2>
+        <p id="podium-winner-text" class="muted">Kazanan tebrikler!</p>
+        <div id="podium-list" class="podium-grid mt-16" style="text-align:left;"></div>
+        <div class="grid-2 mt-16">
+          <button id="btn-play-again" class="btn btn-success" type="button">Tekrar Oyna</button>
+          <button id="btn-podium-home" class="btn btn-outline" type="button">Ana Menü</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. CONSTANTS, CATEGORIES & CORE TURKISH DICTIONARY
+       * ========================================================================= */
+      const firebaseConfig = {
+        apiKey: "AIzaSyBPTZ7u1JRB5VZoRhN0ilC49Wq141Qr8H8",
+        authDomain: "isimsehir-3df7a.firebaseapp.com",
+        databaseURL: "https://isimsehir-3df7a-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "isimsehir-3df7a",
+        storageBucket: "isimsehir-3df7a.firebasestorage.app",
+        messagingSenderId: "1066450795173",
+        appId: "1:1066450795173:web:caa94effa22dc8030dab4c",
+        measurementId: "G-EVGWVZ96PN"
+      };
+
+      const CATEGORIES = [
+        { id: 'isim', label: 'İsim', icon: 'user' },
+        { id: 'sehir', label: 'Şehir', icon: 'building' },
+        { id: 'hayvan', label: 'Hayvan', icon: 'paw' },
+        { id: 'bitki', label: 'Bitki', icon: 'leaf' },
+        { id: 'ulke', label: 'Ülke', icon: 'globe' },
+        { id: 'esya', label: 'Eşya', icon: 'lamp' },
+        { id: 'yemek', label: 'Yemek / İçecek', icon: 'utensils' },
+        { id: 'film', label: 'Film / Dizi', icon: 'film' },
+        { id: 'unlu', label: 'Ünlü', icon: 'star' },
+        { id: 'meslek', label: 'Meslek', icon: 'briefcase' }
+      ];
+
+      const AVATARS = [
+        { id: 'pen', label: 'Kalem' },
+        { id: 'owl', label: 'Bilge' },
+        { id: 'compass', label: 'Kaşif' },
+        { id: 'crown', label: 'Şampiyon' },
+        { id: 'book', label: 'Defter' },
+        { id: 'bolt', label: 'Hızlı' },
+        { id: 'coffee', label: 'Kahve' },
+        { id: 'star', label: 'Yıldız' }
+      ];
+
+      const SVG_PATHS = {
+        pen: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
+        owl: '<path d="M12 3c-4.5 0-7 2.8-7 7v6a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-6c0-4.2-2.5-7-7-7Z"/><circle cx="9.5" cy="10.5" r="1.5"/><circle cx="14.5" cy="10.5" r="1.5"/><path d="m11 13 1 1.5 1-1.5"/>',
+        compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+        crown: '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+        book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+        bolt: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+        coffee: '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+        star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+        user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+        building: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+        paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+        leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+        globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+        lamp: '<path d="M8 2h8l4 10H4L8 2Z"/><path d="M12 12v6"/><path d="M8 22v-2c0-1.1.9-2 2-2h4a2 2 0 0 1 2 2v2H8Z"/>',
+        utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+        film: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>',
+        briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+        bot: '<rect width="18" height="12" x="3" y="8" rx="2"/><path d="M12 8V4H8"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+        volumeOn: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+        volumeOff: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
+        check: '<polyline points="20 6 9 17 4 12"/>',
+        x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+        alert: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+        lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'
+      };
+
+      function svgIcon(name, size = 16, cls = '') {
+        const d = SVG_PATHS[name] || SVG_PATHS.pen;
+        return `<svg class="svg-icon ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      }
+
+      function normalizeAvatarId(av) {
+        if (SVG_PATHS[av]) return av;
+        return 'pen';
+      }
+
+      function renderAvatarIcon(av, size = 18) {
+        return svgIcon(normalizeAvatarId(av), size);
+      }
+
+      const ALL_LETTERS = ['A','B','C','Ç','D','E','F','G','H','I','İ','J','K','L','M','N','O','Ö','P','R','S','Ş','T','U','Ü','V','Y','Z'];
+      const HARD_LETTERS = new Set(['I', 'J', 'Ö', 'Ü', 'V', 'Z']);
+      const GRACE_PERIOD_MS = 60000;
+      const STORAGE_DICT_KEY = 'isimsehir_crowdsourced_dict_v1';
+      const STORAGE_USER_KEY = 'isimsehir_user_profile_v1';
+      const STORAGE_ROOM_KEY = 'isimsehir_active_room_v1';
+
+      // Expanded curated Turkish dictionary across all 10 categories & 28 playable letters
+      // Covers all 81 Turkish provinces, major districts, world cities, ~185+ countries, and rich Turkish vocabulary
+      const CORE_RAW = {
+        A: {
+          isim: 'Ahmet,Ali,Ayşe,Aslı,Arda,Aylin,Alp,Atakan,Adem,Alper,Asuman,Aybüke,Azra,Atilla,Alparslan,Arzu,Ayla,Ahsen,Aleyna,Anıl',
+          sehir: 'Adana,Adıyaman,Afyon,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Alanya,Akhisar,Alaşehir,Anamur,Amasra,Ayvalık,Akçaabat,Akçakale,Amsterdam,Atina,Atlanta,Auckland',
+          hayvan: 'Aslan,At,Ayı,Arı,Ahtapot,Akrep,Alabalık,Antilop,Albatros,Anakonda,Akbaba,Atmaca,Ağaçkakan,Alpaka,Armadillo',
+          bitki: 'Ağaç,Akasya,Alıç,Anason,Armut,Ayçiçeği,Adaçayı,Avokado,Ahududu,Akçaağaç,Asma,Ayva,Arpa,Atkestanesi,Açelya',
+          ulke: 'Almanya,Arjantin,Avusturya,Avustralya,Azerbaycan,Arnavutluk,ABD,Amerika,Amerika Birleşik Devletleri,Afganistan,Andorra,Angola,Antigua ve Barbuda',
+          esya: 'Ayna,Anahtar,Araba,Askı,Avize,Akü,Albüm,Abajur,Ataş,Aspiratör,Atkı,Ayakkabı,Anten,Asansör,Anahtarlık',
+          yemek: 'Ayran,Adana Kebap,Aşure,Akçaabat Köfte,Arpa Şehriye,Avokado Salatası,Ayva Tatlısı,Ali Nazik,Anason Çayı,Açma,Acılı Ezme,Arnavut Ciğeri',
+          film: 'Av Mevsimi,Ayla,Arif V 216,Avrupa Yakası,Aşk-ı Memnu,Avatar,Aile,Adını Feriha Koydum,Asmalı Konak,Acı Hayat,Alacakaranlık,Ateş Kuşları',
+          unlu: 'Arda Güler,Alex de Souza,Ajda Pekkan,Atatürk,Aleyna Tilki,Al Pacino,Acun Ilıcalı,Ahmet Kaya,Adile Naşit,Afra Saraçoğlu,Aras Bulut İynemli,Aboubakar',
+          meslek: 'Avukat,Aşçı,Asker,Astronot,Akademisyen,Antrenör,Arkeolog,Aktör,Aktris,Anestezi Uzmanı,Antikacı,Arıcı,Astsubay'
+        },
+        B: {
+          isim: 'Burak,Barış,Buse,Berk,Betül,Bahar,Bora,Bilge,Batuhan,Berkay,Begüm,Berna,Bülent,Buğra,Beren,Büşra,Banu,Başak,Bedirhan,Beyza',
+          sehir: 'Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Bodrum,Bandırma,Bergama,Beypazarı,Bafra,Birecik,Bulancak,Boyabat,Besni,Berlin,Barselona,Brüksel,Budapeşte,Bangkok,Bakü,Buenos Aires',
+          hayvan: 'Balina,Balık,Baykuş,Bizon,Bukalemun,Bülbül,Böcek,Boğa,Bıldırcın,Bufalo,Bozayı,Büyükbaş,Bonobo,Barracuda,Bal Arısı',
+          bitki: 'Biber,Begonya,Bambu,Buğday,Badem,Böğürtlen,Brokoli,Bezelye,Biberiye,Bamya,Barbunya,Bakla,Balkabağı,Bergamot,Banotu',
+          ulke: 'Brezilya,Belçika,Bulgaristan,Bosna Hersek,Bolivya,Bahreyn,Bangladeş,Belarus,Belize,Benin,Bhutan,Botsvana,Brunei,Burkina Faso,Burundi,Bahamalar,Barbados,Birleşik Arap Emirlikleri,Birleşik Krallık',
+          esya: 'Bardak,Bıçak,Battaniye,Bavul,Buzdolabı,Bisiklet,Balta,Bileklik,Bulaşık Makinesi,Bilgisayar,Boru,Bant,Boya,Bluz,Bot,Bere,Baston',
+          yemek: 'Baklava,Börek,Beyti,Boza,Biber Dolması,Bulgur Pilavı,Biftek,Beyran,Balık Ekmek,Bisküvi,Browni,Badem Ezmesi,Barbunya Pilaki,Bazlama',
+          film: 'Babam ve Oğlum,Behzat Ç,Breaking Bad,Batman,Bergen,Börü,Bizim Aile,Benim Dünyam,Baba,Başlangıç,Bahar,Bir Zamanlar Çukurova',
+          unlu: 'Barış Manço,Burak Özçivit,Beren Saat,Burak Yılmaz,Beyonce,Brad Pitt,Bülent Ersoy,Barış Akarsu,Büşra Pekin,Bensu Soral,Buket Aydın,Bafetimbi Gomis',
+          meslek: 'Bankacı,Berber,Balıkçı,Biyolog,Bakkal,Boyacı,Biletçi,Bakan,Balerin,Boksör,Borsacı,Bürokrat,Bilgisayar Mühendisi'
+        },
+        C: {
+          isim: 'Can,Cem,Ceren,Cansu,Cemil,Ceyda,Cihan,Caner,Cemre,Cenk,Ceylin,Celal,Cüneyt,Cavit,Candan,Cemal,Cemile,Ceylan',
+          sehir: 'Ceyhan,Cide,Cizre,Cenevre,Cakarta,Cidde,Chicago,Cenova',
+          hayvan: 'Ceylan,Civciv,Cırcır Böceği,Camgöz,Caretta Caretta,Cüce Maymun',
+          bitki: 'Ceviz,Cennet Hurması,Civanperçemi,Cam Güzeli,Cezayir Menekşesi,Cüce Palmiye',
+          ulke: 'Cezayir,Cibuti,Cebelitarık,Curaçao',
+          esya: 'Ceket,Cetvel,Cam,Cüzdan,Cımbız,Cezve,Cep Telefonu,Cam Sil,Cila,Conta,Cep Saati',
+          yemek: 'Cacık,Ciğer,Cevizli Sucuk,Cezerye,Ciğer Tava,Cantık,Cevizli Baklava,Cheesecake',
+          film: 'Can Dostum,Camdaki Kız,Cesur Yürek,Cinderella,Cennet Mahallesi,Cebimdeki Yabancı,Canım Ailem',
+          unlu: 'Cem Yılmaz,Cüneyt Arkın,Can Yaman,Cristiano Ronaldo,Cenk Tosun,Cansu Dere,Cem Karaca,Cem Adrian,Candan Erçetin,Ceylan Ertem',
+          meslek: 'Cerrah,Camcı,Cellat,Cankurtaran,Ciltçi,Caz Sanatçısı,Cumhurbaşkanı'
+        },
+        Ç: {
+          isim: 'Çağlar,Çağla,Çetin,Çiğdem,Çınar,Çisem,Çağan,Çağatay,Çağrı,Çelebi,Çimen',
+          sehir: 'Çanakkale,Çankırı,Çorum,Çeşme,Çorlu,Çarşamba,Çaycuma,Çatalca,Çerkezköy,Çubuk,Çine',
+          hayvan: 'Çita,Çakal,Çekirge,Çupra,Çulluk,Çoban Köpeği,Çalıkuşu,Çekiç Başlı Köpekbalığı',
+          bitki: 'Çam,Çilek,Çınar,Çiğdem,Çay,Çavdar,Çörek Otu,Çuha Çiçeği,Çalı,Çemen,Çiriş Otu',
+          ulke: 'Çin,Çekya,Çek Cumhuriyeti,Çad',
+          esya: 'Çanta,Çatal,Çekiç,Çaydanlık,Çerçeve,Çorap,Çakmak,Çamaşır Makinesi,Çivi,Çöp Kovası,Çarşaf,Çizme',
+          yemek: 'Çiğ Köfte,Çorba,Çay,Çılbır,Çerkez Tavuğu,Çikolata,Çöp Şiş,Çibörek,Çökertme Kebabı,Çörek,Çoban Salata',
+          film: 'Çalıkuşu,Çukur,Çakallarla Dans,Çiçek Taksi,Çok Güzel Hareketler,Çöpçüler Kralı,Çalgı Çengi',
+          unlu: 'Çağatay Ulusoy,Çağlar Söyüncü,Çetin Tekindor,Çağla Şikel,Çelik,Çiğdem Batur',
+          meslek: 'Çiftçi,Çilingir,Çoban,Çiçekçi,Çaycı,Çöpçü,Çinici,Çocuk Doktoru,Çevirmen'
+        },
+        D: {
+          isim: 'Deniz,Derya,Doruk,Damla,Doğa,Defne,Demir,Dilek,Doğukan,Dilara,Duygu,Devrim,Durmuş,Dursun,Didem,Demet,Duhan',
+          sehir: 'Denizli,Diyarbakır,Düzce,Datça,Didim,Doğubayazıt,Devrek,Dörtyol,Dalaman,Dublin,Dubai,Doha,Delhi,Dresden,Dallas',
+          hayvan: 'Deve,Domuz,Devekuşu,Doğan,Denizanası,Dağ Keçisi,Denizatı,Deniz Yıldızı,Dinazor,Doberman,Dağ Aslanı,Dülger Balığı',
+          bitki: 'Defne,Domates,Dut,Devedikeni,Dereotu,Darı,Dikenli İncir,Dülger Otu,Daffodil',
+          ulke: 'Danimarka,Dominik,Dominika,Dominik Cumhuriyeti,Doğu Timor',
+          esya: 'Dolap,Defter,Dürbün,Düğme,Duvar Saati,Düdük,Dantel,Dikiş Makinesi,Davul,Dosya,Dergi,Davlumbaz,Demlik',
+          yemek: 'Döner,Dolma,Dondurma,Dürüm,Dilber Dudağı,Düğün Çorbası,Dana Rosto,Domates Çorbası,Dalyan Köfte',
+          film: 'Diriliş Ertuğrul,Dağ,Düğün Dernek,Dark,Dexter,Dune,Delibal,Dedemin İnsanları,Doktorlar,Dönence',
+          unlu: 'Demet Akalın,Demet Evgar,Didier Drogba,David Beckham,Denzel Washington,Derya Uluğ,Deniz Seki,Doğuş,Dusan Tadic',
+          meslek: 'Doktor,Diş Hekimi,Dalgıç,Demirci,Dedektif,Dansçı,Diyetisyen,Doğramacı,Döşemeci,Dışişleri Bakanı,Davulcu'
+        },
+        E: {
+          isim: 'Emre,Elif,Ece,Enes,Eren,Esra,Ege,Eylül,Emir,Emirhan,Ecem,Ela,Eymen,Erdem,Ebru,Eda,Ekrem,Engin,Emin,Erhan,Esma',
+          sehir: 'Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Edremit,Erdek,Ereğli,Elbistan,Erdemli,Erbaa,Esenler,Eindhoven,Edinburgh',
+          hayvan: 'Eşek,Ejderha,Engerek,Ebabil,Ekidne,Eşek Arısı,Ermin',
+          bitki: 'Elma,Erik,Enginar,Ebegümeci,Erguvan,Eğrelti Otu,Ekinezya,Esmer Buğday,Eşek Dikeni',
+          ulke: 'Endonezya,Ermenistan,Etiyopya,Ekvador,Estonya,El Salvador,Ekvator Ginesi,Eritre,Esvatini',
+          esya: 'Elbise,Eldiven,Etek,Ekran,El Feneri,Eşarp,Evrak Çantası,Ekmek Kızartma Makinesi,Elek,El Arabası,Eğe',
+          yemek: 'Etli Ekmek,Erişte,Ezogelin Çorbası,Ekler,Elma Şekeri,Enginar Dolması,Et Sote,Ekmek Kadayıfı,Espresso,Etli Nohut',
+          film: 'Ezel,Eşkıya,Eyvah Eyvah,Esaretin Bedeli,El Camino,Ertuğrul,Eltilerin Savaşı,Eşkıya Dünyaya Hükümdar Olmaz',
+          unlu: 'Edin Dzeko,Emre Belözoğlu,Ebru Gündeş,Engin Altan,Ed Sheeran,Edis,Engin Akyürek,Ezhel,Erkin Koray,Elçin Sangu,Eminem',
+          meslek: 'Eczacı,Elektrikçi,Emlakçı,Editör,Eğitmen,Ebe,Ekonomist,Emniyet Müdürü,Esnaf,Eskici'
+        },
+        F: {
+          isim: 'Furkan,Fatma,Ferhat,Funda,Fatih,Figen,Fırat,Feyza,Feride,Faruk,Fikret,Fehmi,Fulya,Ferdi,Fevzi',
+          sehir: 'Fethiye,Fatsa,Finike,Foça,Floransa,Frankfurt,Freiburg,Fukuoka',
+          hayvan: 'Fil,Fare,Flamingo,Fok,Fırtına Kuşu,Fener Balığı,Fırkateyn Kuşu',
+          bitki: 'Fındık,Fesleğen,Fasulye,Fıstık,Frenk Üzümü,Fulya,Ficus,Funda,Frenk Soğanı',
+          ulke: 'Fransa,Finlandiya,Filipinler,Fas,Fiji,Fildişi Sahili',
+          esya: 'Fırça,Fincan,Fener,Fırın,Fermuar,Flüt,Fön Makinesi,Faks,Fotoğraf Makinesi,Fıçı,Filitre Kahve Makinesi',
+          yemek: 'Falafel,Fırın Sütlaç,Fasulye,Fettuccine,Fındık Lahmacun,Fanta,Fırın Makarna,Fıstıklı Baklava,Frappe',
+          film: 'Forrest Gump,Friends,Fight Club,Fetih 1453,Fatmagülün Suçu Ne,Fargo,Fast and Furious',
+          unlu: 'Ferdi Tayfur,Fernando Muslera,Ferdi Kadıoğlu,Fazıl Say,Fatih Terim,Farah Zeynep Abdullah,Funda Arar,Fred,Frank Sinatra',
+          meslek: 'Fotoğrafçı,Futbolcu,Fırıncı,Fizikçi,Fizyoterapist,Felsefeci,Fayansçı,Finansçı,Fuar Hostesi'
+        },
+        G: {
+          isim: 'Gökhan,Gizem,Gamze,Güven,Gül,Görkem,Gökçe,Gülşen,Gözde,Gürkan,Gülay,Güneş,Göktuğ,Güngör,Gülten',
+          sehir: 'Gaziantep,Giresun,Gümüşhane,Gebze,Gelibolu,Gerede,Görele,Gölcük,Gönen,Glasgow,Granada,Graz,Guadalajara',
+          hayvan: 'Geyik,Goril,Güvercin,Gergedan,Guguk Kuşu,Gelincik,Geko,Gümüş Balığı,Gri Balina',
+          bitki: 'Gül,Gelincik,Greyfurt,Glayöl,Gürgen,Ginseng,Guava,Gülhatmi',
+          ulke: 'Gürcistan,Güney Afrika,Güney Kore,Gana,Guatemala,Gabon,Gambiya,Gine,Gine-Bissau,Grenada,Guyana,Güney Sudan',
+          esya: 'Gözlük,Gitar,Gazete,Gömlek,Gümüş Tepsi,Gardırop,Gırgır,Güneş Gözlüğü,Gemi Maketi',
+          yemek: 'Gözleme,Güllaç,Güveç,Gazoz,Gaziantep Baklavası,Graten,Gevrek,Gavurdağı Salatası,Gelincik Şerbeti',
+          film: 'GORA,Gibi,Game of Thrones,Gladyatör,Gönül Dağı,Green Mile,Güneşin Kızları,Gülperi,Gaddar',
+          unlu: 'Gülşen,Gökhan Gönül,Gheorghe Hagi,Gabriel Batistuta,Galileo,Gökhan Türkmen,Gülben Ergen,Gupse Özay,Gabriel Paulista',
+          meslek: 'Gazeteci,Garson,Gemicilik,Grafiker,Güvenlik Görevlisi,Gümrükçü,Göz Doktoru,Gitarist,Gemi Kaptanı'
+        },
+        H: {
+          isim: 'Hasan,Hüseyin,Hande,Hakan,Hilal,Halil,Hazal,Hacer,Harun,Hatice,Hayri,Hülya,Hümeyra,Hamza,Haluk,Hazar',
+          sehir: 'Hakkari,Hatay,Hopa,Haymana,Hınıs,Havza,Hendek,Helsinki,Hamburg,Havana,Hong Kong,Houston,Hannover',
+          hayvan: 'Horoz,Hamster,Hamsi,Hindi,Hipopotam,Halı Böceği,Hüthüt,Hazar Foku',
+          bitki: 'Havuç,Hurma,Hardal,Haşhaş,Hanımeli,Hünnap,Hindiba,Hindistan Cevizi,Hatmi',
+          ulke: 'Hollanda,Hırvatistan,Hindistan,Honduras,Haiti',
+          esya: 'Halı,Havlu,Hoparlör,Harita,Hırka,Havan,Hortum,Huni,Halter,Hamak,Hesap Makinesi',
+          yemek: 'Hünkar Beğendi,Humus,Hamburger,Hamsi Tava,Helva,Hoşaf,Haşlama,Havuçlu Kek,Hot Dog,Haydari',
+          film: 'Hababam Sınıfı,Harry Potter,House MD,Hızlı ve Öfkeli,Hercai,Hükümet Kadın,Hudutsuz Sevda',
+          unlu: 'Hadise,Hakan Şükür,Hakan Çalhanoğlu,Haluk Bilginer,Haluk Levent,Hande Erçel,Hande Yener,Halit Ergenç,Harry Kane',
+          meslek: 'Hemşire,Hakim,Hostes,Haritacı,Hurdacı,Heykeltıraş,Halkla İlişkiler,Hekim,Hizmetli,Hakem'
+        },
+        I: {
+          isim: 'Irmak,Işıl,Ilgaz,Işık,Işılay,Işın,Itır',
+          sehir: 'Iğdır,Isparta,Ilgın,Ilgaz',
+          hayvan: 'Istakoz,Irmak Yengeci,Işıldak Böceği',
+          bitki: 'Ihlamur,Ispanak,Isırgan,Ilgın,Itır,Işgın',
+          ulke: 'Irak',
+          esya: 'Izgara,Isıtıcı,Iskarpela,Işıldak,Iskarta',
+          yemek: 'Islama Köfte,Ispanak Böreği,Ihlamur Çayı,Islak Kek,Izgara Köfte,Islak Hamburger,Ispanaklı Yumurta',
+          film: 'Issız Adam,Ilgaz',
+          unlu: 'Işın Karaca,Işıl Yücesoy,Irmak Ünal,Işıl Alben',
+          meslek: 'Irgat,Işık Şefi,Isıtma Teknisyeni,Işıkçı'
+        },
+        İ: {
+          isim: 'İbrahim,İrem,İsmail,İlker,İlayda,İpek,İhsan,İclal,İdris,İkbal,İlhan,İlknur,İnci,İrfan,İsa,İsmet,İzzet,İbrahim',
+          sehir: 'İstanbul,İzmir,İzmit,İskenderun,İnegöl,İslahiye,İspir,İskilip,İznik,İpsala,İslamabad,İskenderiye',
+          hayvan: 'İnek,İguana,İbibik,İstiridye,İpek Böceği,İspinoz,İskorpit,İrlanda Kurdu',
+          bitki: 'İncir,İğde,İris,İncir Ağacı,İsot,İpek Çiçeği',
+          ulke: 'İtalya,İspanya,İngiltere,İran,İsviçre,İsveç,İrlanda,İzlanda,İsrail',
+          esya: 'İğne,İp,İskemle,İbrik,İlaç Kutusu,İplik,İskambil Kağıdı,İncili Kolye,İmza Kalemi',
+          yemek: 'İskender,İçli Köfte,İmam Bayıldı,İrmik Helvası,İncir Uyutması,İnegöl Köfte,İzmir Köfte,İzmir Bomba,İncir Reçeli',
+          film: 'İkinci Bahar,İnci Taneleri,İncir Reçeli,İkimizin Yerine,İçerde,İstanbullu Gelin,İyi Günde Kötü Günde',
+          unlu: 'İbrahim Tatlıses,İcardi,İlber Ortaylı,İrem Derici,İsmail Kartal,İbrahim Çelikkol,İlhan Mansız,İrfan Can Kahveci,İzzet Altınmeşe',
+          meslek: 'İtfaiyeci,İmam,İnşaat Mühendisi,İstatistikçi,İşletmeci,İhracatçı,İllüzyonist,İnsan Kaynakları Uzmanı,İşçi'
+        },
+        J: {
+          isim: 'Jale,Jülide,Jiyan,John,Julia,Jessica,Jack,Jakob',
+          sehir: 'Jakarta,Johannesburg,Jülyen,Jacksonville',
+          hayvan: 'Jaguar,Japon Balığı,Jabot,Jakamar',
+          bitki: 'Japon Gülü,Jakaranda,Jojoba,Japon Kirazı',
+          ulke: 'Japonya,Jamaika',
+          esya: 'Jilet,Jant,Jeneratör,Joystick,Jaluzi,Jeton,Jel Kalem',
+          yemek: 'Jöle,Jambon,Japon Pilavı,Jalapeno',
+          film: 'Joker,Jaws,John Wick,Jurassic Park,Jumanji,Jane Eyre',
+          unlu: 'Jennifer Lopez,Johnny Depp,Jülide Ateş,Jürgen Klopp,Jackie Chan,Justin Bieber,Jennifer Aniston',
+          meslek: 'Jeolog,Jokey,Jinekolog,Jandarma,Jimnastikçi,Jeofizik Mühendisi,Jüri Üyesi'
+        },
+        K: {
+          isim: 'Kemal,Kaan,Kerem,Kübra,Kadir,Kıvanç,Koray,Kader,Kadriye,Kamil,Kasım,Kaya,Kazım,Kenan,Kerim,Kevser,Kısmet,Kuzey,Kürşat',
+          sehir: 'Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kırıkkale,Kırklareli,Kırşehir,Kilis,Kocaeli,Konya,Kütahya,Kuşadası,Kemer,Kaş,Kadıköy,Keşan,Kozan,Kadirli,Kahire,Kiev,Kopenhag,Köln,Kazablanka',
+          hayvan: 'Kedi,Köpek,Kartal,Kaplan,Kaplumbağa,Kanguru,Kelebek,Karga,Koyun,Keçi,Kunduz,Kirpi,Koala,Kobra,Kırlangıç,Kurbağa,Kuğu,Kuzgun',
+          bitki: 'Karanfil,Kavak,Kiraz,Kayısı,Kabak,Karpuz,Kekik,Kaktüs,Kestane,Kavun,Karnabahar,Kereviz,Keten,Kivi,Kızılcık,Kimyon',
+          ulke: 'Kanada,Katar,Kolombiya,Küba,Kenya,Kuveyt,Kamboçya,Kamerun,Karadağ,Kazakistan,Kıbrıs,Kırgızistan,Kiribati,Komorlar,Kongo,Kosta Rika,Kore,Kuzey Kore,Kuzey Makedonya',
+          esya: 'Kalem,Kitap,Koltuk,Kapı,Kupa,Klavye,Kemer,Kazak,Kavanoz,Kaşık,Klima,Kutu,Küpe,Karyola,Külot,Kanepe,Kask',
+          yemek: 'Kebap,Köfte,Kuru Fasulye,Künefe,Karnıyarık,Kısır,Kahve,Kazandibi,Kumpir,Kelle Paça,Katmer,Kadayif,Keşkek,Kaymak,Kakaolu Kek',
+          film: 'Kurtlar Vadisi,Kardeş Payı,Kış Uykusu,Kızılcık Şerbeti,Karayip Korsanları,Kiralık Aşk,Kuruluş Osman,Kızıl Goncalar,Kuzey Güney',
+          unlu: 'Kıvanç Tatlıtuğ,Kenan İmirzalıoğlu,Kerem Aktürkoğlu,Kylian Mbappe,Kobe Bryant,Kenan Sofuoğlu,Kayahan,Kadir İnanır,Kemal Sunal,Kerem Bürsin',
+          meslek: 'Kasap,Kaptan,Kuaför,Kuyumcu,Kasiyer,Kimyager,Kütüphaneci,Kurye,Kaleci,Komiser,Kameraman,Kaynakçı,Kabin Memuru'
+        },
+        L: {
+          isim: 'Lale,Levent,Leyla,Leman,Lütfi,Lara,Latif,Lokman,Lütfiye,Lavin',
+          sehir: 'Lüleburgaz,Lapseki,Ladık,Londra,Lizbon,Los Angeles,Lyon,Liverpool,Lüksemburg,Lima',
+          hayvan: 'Leopar,Lama,Leylek,Lüfer,Langust,Lemur,Lagün Balığı,Loris',
+          bitki: 'Lale,Limon,Lavanta,Lahana,Ladin,Leylak,Lotus,Liçi,Likyum',
+          ulke: 'Lübnan,Libya,Litvanya,Letonya,Lüksemburg,Laos,Lesotho,Liberya,Lihtenştayn',
+          esya: 'Lamba,Laptop,Lastik,Lavabo,Leğen,Lens,Lira,Lüks Lamba,Lehim Havya,Lazer',
+          yemek: 'Lahmacun,Limonata,Lokum,Lazanya,Lokma,Lavaş,Levrek,Limonlu Cheesecake,Latte,Leblebi',
+          film: 'Leyla ile Mecnun,La Casa de Papel,Lost,Lucifer,Lord of the Rings,Lohusa,Lale Devri',
+          unlu: 'Lionel Messi,Luka Modric,LeBron James,Leonardo DiCaprio,Leman Sam,Lady Gaga,Lana Del Rey,Livakovic',
+          meslek: 'Laborant,Lokantacı,Lojistikçi,Lehimci,Lise Öğretmeni,Liman İşçisi'
+        },
+        M: {
+          isim: 'Mehmet,Murat,Merve,Mustafa,Melis,Mert,Mine,Mahmut,Malik,Melek,Melike,Melisa,Melih,Metin,Mina,Miraç,Muhammed,Mücahit,Münevver',
+          sehir: 'Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Marmaris,Manavgat,Mudanya,Milas,Merzifon,Midyat,Madrid,Milano,Moskova,Münih,Miami,Montreal,Manchester,Meksiko,Manila,Mumbai',
+          hayvan: 'Maymun,Martı,Manda,Midye,Mors,Müren,Maral,Mamut,Mirket,Mercan,Muhabbet Kuşu,Mezgit',
+          bitki: 'Muz,Menekşe,Mısır,Mandalin,Mandalina,Mercimek,Meşe,Mimoza,Maydanoz,Mantar,Mürdüm Eriği,Manolya,Marul,Mersin',
+          ulke: 'Meksika,Mısır,Macaristan,Malezya,Moğolistan,Malta,Moldova,Madagaskar,Malavi,Maldivler,Mali,Marshall Adaları,Mauritius,Mikronezya,Monako,Moritanya,Mozambik,Myanmar',
+          esya: 'Masa,Makas,Monitör,Mikrofon,Matkap,Mendil,Mont,Mikser,Minder,Mum,Musluk,Mühür,Mürekkep,Maşa,Merdiven,Mouse',
+          yemek: 'Mantı,Menemen,Mercimek Çorbası,Mücver,Midye Dolma,Makarna,Muhallebi,Meze,Meyve Salatası,Mısır Ekmeği,Mozaik Pasta,Milkshake',
+          film: 'Mucize,Matrix,Muhteşem Yüzyıl,Masumlar Apartmanı,Moneyball,Müslüm,Medcezir,Mucize Doktor,Meleklerin Aşkı',
+          unlu: 'Mustafa Sandal,Mauro Icardi,Michael Jordan,Mert Hakan,Murat Boz,Mabel Matiz,Mert Ramazan Demir,Müslüm Gürses,Mazhar Alanson,Meryem Uzerli,Michael Jackson',
+          meslek: 'Mühendis,Mimar,Marangoz,Manav,Muhasebeci,Müzisyen,Modacı,Müdür,Müfettiş,Memur,Manken,Matbaacı,Madenci'
+        },
+        N: {
+          isim: 'Nisan,Nazlı,Nur,Nihat,Necip,Nehir,Nalan,Nadir,Narin,Nazım,Necati,Necla,Nermin,Neslihan,Nesrin,Nevzat,Nil,Nilüfer,Nuri,Nusret',
+          sehir: 'Nevşehir,Niğde,Niksar,Nazilli,Nizip,Nusaybin,New York,Napoli,Nairobi,Nice,Nürnberg',
+          hayvan: 'Narval,Nil Timsahı,Nandu,Nautilus,Neon Balığı',
+          bitki: 'Nane,Nar,Nergis,Nohut,Nilüfer,Narenciye,Nektarin',
+          ulke: 'Norveç,Nijerya,Nepal,Nikaragua,Nijer,Namibya,Nauru',
+          esya: 'Notebook,Nal,Nevresim,Nargile,Nişan Yüzüğü,Nikelaj,Nota Sehpası,Nevresim Takımı',
+          yemek: 'Nohut Pilav,Nugget,Noodle,Nar Ekşili Salata,Naneli Limonata,Nişasta Helvası,Nohutlu Yahni',
+          film: 'Narcos,Neşeli Günler,Nefes,Narnia Günlükleri,Naim,Not Defteri',
+          unlu: 'Neymar,Neşet Ertaş,Nuri Bilge Ceylan,Naim Süleymanoğlu,Nicole Kidman,Nil Karaibrahimgil,Nazan Öncel,Nükhet Duru,Novak Djokovic',
+          meslek: 'Noter,Nörolog,Nakliyeci,Nükleer Mühendis,Nişancı,Nalbant,Nöbetçi Eczacı'
+        },
+        O: {
+          isim: 'Okan,Orhan,Oğuz,Onur,Ozan,Orkun,Oya,Oğuzhan,Oktay,Olcay,Orçun,Osman',
+          sehir: 'Ordu,Osmaniye,Oltu,Osmancık,Of,Orhangazi,Oslo,Ottawa,Osaka,Orlando,Oxford',
+          hayvan: 'Orkide Balığı,Orangutan,Oğlak,Okyanus Balinası,Orkinos,Opossum,Okapi',
+          bitki: 'Okaliptüs,Orkide,Oğul Otu,Orman Gülü,Ot,Otsu Bitki',
+          ulke: 'Orta Afrika Cumhuriyeti',
+          esya: 'Ok,Oyuncak,Oturma Grubu,Org,Oklava,Oto Koltuğu,Otomobil,Ocak,Ortopedik Yastık',
+          yemek: 'Omlet,Orman Kebabı,Oruk,Oralet,Orzo Salatası,Oğlak Tandır,Oreo',
+          film: 'Oppenheimer,Organize İşler,Olacak O Kadar,One Piece,O Hayat Benim,Oflu Hoca',
+          unlu: 'Okan Buruk,Orhan Gencebay,Orhan Pamuk,Ozan Güven,Oğuzhan Koç,Okan Bayülgen,Osman Sınav,Onur Bulut,Ozan Tufan',
+          meslek: 'Operatör,Optisyen,Ormancı,Oyun Yazarı,Otobüs Şoförü,Oduncu,Otelci,Ortopedist'
+        },
+        Ö: {
+          isim: 'Ömer,Özge,Özgür,Özlem,Özkan,Önder,Ömür,Öner,Övünç,Özcan,Özden,Özen,Özhan,Öznur',
+          sehir: 'Ödemiş,Özalp,Ömerli',
+          hayvan: 'Ördek,Örümcek,Öküz,Ötücü Kuş',
+          bitki: 'Ökse Otu,Ölmez Çiçek,Öd Ağacı',
+          ulke: 'Özbekistan',
+          esya: 'Önlük,Örtü,Ölçü Bandı,Örgü Şişi,Örümcek Ağı Süpürgesi',
+          yemek: 'Özbek Pilavı,Öççe,Öğle Yemeği,Örgü Peynir',
+          film: 'Ölümlü Dünya,Öyle Bir Geçer Zaman Ki,Örümcek Adam,Ölü Ozanlar Derneği,Ömer',
+          unlu: 'Özcan Deniz,Ömer Seyfettin,Özkan Uğur,Özge Özpirinçci,Özlem Tekin,Özgü Namal,Ömer Çelik',
+          meslek: 'Öğretmen,Öğretim Üyesi,Özel Güvenlik,Öğrenci Koçu,Örgücü'
+        },
+        P: {
+          isim: 'Pınar,Pelin,Polat,Pamir,Perihan,Poyraz,Pervin,Petek,Pırıl',
+          sehir: 'Polatlı,Pazar,Palu,Patnos,Pamukkale,Paris,Prag,Pekin,Porto,Palermo,Philadelphia',
+          hayvan: 'Panda,Penguen,Papağan,Panter,Pire,Porsuk,Puma,Palamut,Pelikan,Piton,Pony',
+          bitki: 'Patates,Papatya,Portakal,Pırasa,Pamuk,Palmiye,Patlıcan,Pancar,Pelin Otu,Petunya,Poy',
+          ulke: 'Portekiz,Polonya,Pakistan,Peru,Panama,Paraguay,Palau,Papua Yeni Gine',
+          esya: 'Pencere,Pantolon,Priz,Perde,Para,Piyano,Pil,Paspas,Pijama,Pişirme Kağıdı,Poşet,Porselen Tabak,Pusula',
+          yemek: 'Pizza,Pilav,Pide,Pırasa Yemeği,Profiterol,Patates Kızartması,Puding,Poğaça,Pişmaniye,Paça Çorbası,Pasta,Peynir,Pekmez',
+          film: 'Poyraz Karayel,Peaky Blinders,Prestij,Prison Break,Piyanist,Parazit,Paramparça,Pulp Fiction',
+          unlu: 'Pele,Pınar Deniz,Paul Pogba,Pep Guardiola,Penelope Cruz,Pınar Altuğ,Pamuk Prenses,Paulo Dybala,Pedro',
+          meslek: 'Polis,Pilot,Psikolog,Pazarlamacı,Postacı,Piyanist,Pastacı,Pazarcı,Profesör,Programcı,Psikiyatrist'
+        },
+        R: {
+          isim: 'Ramazan,Rıza,Rana,Recep,Rüya,Remzi,Rabia,Rahmi,Raşit,Recai,Refik,Reha,Reyhan,Rıdvan,Rıfat,Rümeysa,Rüzgar',
+          sehir: 'Rize,Reyhanlı,Roma,Rio,Rotterdam,Riyad,Riga',
+          hayvan: 'Rakun,Ren Geyiği,Rhea,Ringa Balığı',
+          bitki: 'Roka,Reyhan,Rezene,Ravza,Ravend,Rododendron',
+          ulke: 'Rusya,Romanya,Ruanda',
+          esya: 'Radyo,Resim,Raf,Ruj,Raket,Rende,Robot Süpürge,Rulman,Rögar Kapağı,Ranza,Röpteşambır',
+          yemek: 'Revani,Risotto,Ravioli,Roka Salatası,Rosto,Reçel,Rulo Pasta,Ramen',
+          film: 'Recep İvedik,Rick and Morty,Rocky,Ruhların Kaçışı,Ramo,Ruhsar,Ratatuy',
+          unlu: 'Rüştü Reçber,Ronaldinho,Roberto Carlos,Rihanna,Robert De Niro,Rafet El Roman,Reynmen,Recep Aktuğ,Rıza Kocaoğlu',
+          meslek: 'Ressam,Radyolog,Rehber,Reklamcı,Rektör,Röportajcı,Radyo Sunucusu'
+        },
+        S: {
+          isim: 'Selin,Serkan,Sinan,Sude,Sema,Salih,Serdar,Sadi,Safa,Sait,Samet,Sarp,Seda,Sedat,Selçuk,Selim,Selma,Semih,Serap,Serhat,Sevgi,Sevil,Seyit,Sezai,Sibel,Sinan,Suat,Süleyman,Sümeyye',
+          sehir: 'Sakarya,Samsun,Siirt,Sinop,Sivas,Safranbolu,Sapanca,Salihli,Silivri,Silifke,Siverek,Suruç,Silopi,Soma,Samandağ,Sorgun,Sungurlu,Seul,Sidney,Singapur,Stockholm,Sofya,Sao Paulo,San Francisco',
+          hayvan: 'Sincap,Serçe,Sinek,Salyangoz,Sırtlan,Som Balığı,Sansar,Sazan,Solucan,Sülün,Sığır,Sivrisinek,Su Aygırı,Su Samuru',
+          bitki: 'Sarmaşık,Soğan,Sarımsak,Salatalık,Sümbül,Selvi,Susam,Söğüt,Semizotu,Safran,Sardunya,Sedir,Soya,Süpürge Otu',
+          ulke: 'Suriye,Suudi Arabistan,Sırbistan,Senegal,Singapur,Slovakya,Slovenya,Samoa,San Marino,Sierra Leone,Somali,Sri Lanka,Sudan,Surinam',
+          esya: 'Saat,Sandalye,Sepet,Süpürge,Sabun,Silgi,Soba,Sehpa,Sürahi,Sırt Çantası,Saksı,Süzgeç,Sandık,Saç Kurutma Makinesi,Sünger',
+          yemek: 'Sarma,Simit,Sütlaç,Sucuk,Salata,Somon,Sandviç,Sufle,Salep,Sıkma,Su Böreği,Süzme Mercimek,Steak,Soğan Halkası',
+          film: 'Selvi Boylum Al Yazmalım,Süper Baba,Stranger Things,Squid Game,Se7en,Seksenler,Sen Anlat Karadeniz,Sadakatsiz,Sihirli Annem',
+          unlu: 'Sezen Aksu,Sertab Erener,Sergen Yalçın,Semih Kılıçsoy,Selena Gomez,Serdar Ortaç,Sıla,Sinan Akçıl,Seda Sayan,Serenay Sarıkaya,Sabiha Gökçen',
+          meslek: 'Savcı,Satıcı,Saatçi,Sıvacı,Senarist,Sigortacı,Spiker,Sanatçı,Sosyolog,Stajyer,Sunucu,Sütçü,Subay'
+        },
+        Ş: {
+          isim: 'Şahin,Şeyma,Şükrü,Şebnem,Şenol,Şule,Şaban,Şafak,Şakir,Şamil,Şeref,Şerife,Şevket,Şevval,Şirin',
+          sehir: 'Şanlıurfa,Şırnak,Şile,Şarköy,Şebinkarahisar,Şanghay,Şam',
+          hayvan: 'Şahin,Şempanze,Şeker Planörü,Şebek',
+          bitki: 'Şeftali,Şalgam,Şebboy,Şerbetçiotu,Şakayık',
+          ulke: 'Şili',
+          esya: 'Şemsiye,Şapka,Şarj Aleti,Şişe,Şömine,Şort,Şamdan,Şilte,Şifonyer',
+          yemek: 'Şakşuka,Şekerpare,Şalgam Suyu,Şiş Kebap,Şehriye Çorbası,Şıllık Tatlısı,Şeftali Suyu',
+          film: 'Şaban Oğlu Şaban,Şahsiyet,Şrek,Şevkat Yerimdar,Şimdi Yandık,Şaşkın Damat',
+          unlu: 'Şener Şen,Şenol Güneş,Şebnem Ferah,Şahan Gökbakar,Şevval Sam,Şükrü Özyıldız,Şeyma Subaşı',
+          meslek: 'Şoför,Şair,Şarkıcı,Şef,Şekerci,Şapka Ustası,Şirket Yöneticisi'
+        },
+        T: {
+          isim: 'Tarık,Tuğba,Tolga,Tuna,Tamer,Tuana,Tayfun,Taha,Tahsin,Talha,Taner,Tansel,Taylan,Tekin,Teoman,Timur,Tolga,Toprak,Tuba,Tuğçe,Tuncay,Turgay,Turgut,Türkan',
+          sehir: 'Tekirdağ,Tokat,Trabzon,Tunceli,Tarsus,Tire,Turgutlu,Turhal,Tatvan,Tosya,Tokyo,Toronto,Tahran,Taşkent,Tiflis,Tunus',
+          hayvan: 'Tavşan,Tavuk,Tilki,Timsah,Turna,Tırtıl,Tazı,Tukan,Tarantula,Tapir,Tekir,Ton Balığı,Tsese Sineği',
+          bitki: 'Turp,Tarçın,Tütün,Trabzon Hurması,Tere,Tohum,Taze Fasulye,Tespih Ağacı,Trüf',
+          ulke: 'Türkiye,Tunus,Tayland,Tayvan,Tanzanya,Türkmenistan,Tacikistan,Togo,Tonga,Trinidad ve Tobago,Tuvalu',
+          esya: 'Tabak,Telefon,Televizyon,Tencere,Tarama,Tarak,Terlik,Tablo,Tornavida,Tuş,Tül,Tost Makinesi,Tesbih,Tekerlek,Trambolin',
+          yemek: 'Tantuni,Tost,Tarhana Çorbası,Tiramisu,Turşu,Tavuk Sote,Tavuk Göğsü,Trileçe,Tahin Pekmez,Tulumba,Taze Fasulye,Testi Kebabı',
+          film: 'Titanik,Tosun Paşa,Tatlı Hayat,The Sopranos,Taht Oyunları,The Godfather,Tatlı Küçük Yalancılar,Teşkilat',
+          unlu: 'Tarkan,Teoman,Tuncay Şanlı,Tom Cruise,Taylor Swift,Tuba Büyüküstün,Türkan Şoray,Tarık Akan,Tolga Sarıtaş,Talisca',
+          meslek: 'Terzi,Tamirci,Teknisyen,Tesisatçı,Tarihçi,Tüccar,Tercüman,Tasarımcı,Taksi Şoförü,Turizmci,Tır Şoförü'
+        },
+        U: {
+          isim: 'Uğur,Ufuk,Umut,Ulaş,Ulvi,Utku,Uğurcan,Uras,Ushan,Uygar',
+          sehir: 'Uşak,Urfa,Urla,Uzunköprü,Uludağ,Ulan Batur',
+          hayvan: 'Uğur Böceği,Uskumru,Uçan Sincap,Uçan Balık',
+          bitki: 'Unutma Beni Çiçeği,Uçkun,Ud Ağacı',
+          ulke: 'Ukrayna,Uruguay,Uganda,Umman',
+          esya: 'Uçak Maketi,Uyku Tulumu,Uzatma Kablosu,Ustura,Uydu Alıcısı,USB Bellek',
+          yemek: 'Un Helvası,Urfa Kebap,Uskumru Tava,Udon,Un Çorbası,Uykuluk',
+          film: 'Unutursam Fısılda,Up,Uzak,Uçurtmayı Vurmasınlar,Ufak Tefek Cinayetler,Uyanış Büyük Selçuklu',
+          unlu: 'Uğurcan Çakır,Uğur Dündar,Usain Bolt,Usher,Ufuk Bayraktar,Uraz Kaygılaroğlu,Uğur Yücel',
+          meslek: 'Uzman Doktor,Usta,Uçak Mühendisi,Ulak,Ustabaşı,Uzay Mühendisi'
+        },
+        Ü: {
+          isim: 'Ümit,Ülkü,Ünal,Ümmü,Üveys,Üzeyir,Ünsal,Ümran',
+          sehir: 'Ünye,Ürgüp,Üsküdar,Üsküp,Ümraniye',
+          hayvan: 'Üveyik,Üçkuyruk,Üzüm Salyangozu',
+          bitki: 'Üzüm,Üvez,Üçgül,Üzerlik',
+          ulke: 'Ürdün',
+          esya: 'Ütü,Üniforma,Üçayak,Ütü Masası,Üflemeli Çalgı',
+          yemek: 'Üzüm Hoşafı,Üçgen Börek,Üzümlü Kek,Üzüm Suyu,Üçgen Peynir',
+          film: 'Üç Kuruş,Üç İdiot,Üvey Baba,Üç Kız Kardeş,Üç Kağıtçı',
+          unlu: 'Ümit Besen,Ümit Davala,Ümit Karan,Ümit Erdim,Üstün Dökmen',
+          meslek: 'Ürolog,Ütücü,Üretici,Üniversite Hocası'
+        },
+        V: {
+          isim: 'Volkan,Veli,Vedat,Vildan,Vural,Vahap,Vahit,Vecdi,Veysel,Vildan',
+          sehir: 'Van,Vize,Vakfıkebir,Viranşehir,Venedik,Viyana,Varşova,Valencia,Vancover',
+          hayvan: 'Vaşak,Vatoz,Vampir Yarasa,Valabi,Vizon',
+          bitki: 'Vişne,Vanilya,Vargit Çiçeği,Veba Otu',
+          ulke: 'Vietnam,Venezuela,Vatikan,Vanuatu',
+          esya: 'Vazo,Valiz,Vantilatör,Vida,Vites,Vapur Maketi,Vestiyer,Vok Tavası,Vinç',
+          yemek: 'Vişne Kompostosu,Vişneli Cheesecake,Volovan,Vişne Reçeli,Vişne Suyu,Vişne Şerbeti',
+          film: 'Vizontele,Vatanım Sensin,Vikings,V for Vendetta,Vezir Parmağı,Venom',
+          unlu: 'Volkan Demirel,Volkan Konak,Vinicius Junior,Virgil van Dijk,Vahide Perçin,Vedat Milor,Volkan Severcan',
+          meslek: 'Veteriner,Vali,Veznedar,Vinç Operatörü,Veri Analisti,Voleybolcu,Vlogger'
+        },
+        Y: {
+          isim: 'Yusuf,Yasemin,Yılmaz,Yağmur,Yasin,Yelda,Yiğit,Yalçın,Yakup,Yaren,Yavuz,Yeliz,Yeşim,Yunus,Yüksel',
+          sehir: 'Yalova,Yozgat,Yerköy,Yüksekova,Yatağan,Yenişehir,Yokohama',
+          hayvan: 'Yılan,Yarasa,Yengeç,Yunus,Yusufçuk,Yaban Domuzu,Yalıçapkını,Yak,Yayın Balığı,Yelkovan Kuşu',
+          bitki: 'Yonca,Yasemin,Yulaf,Yer Fıstığı,Yaban Mersini,Yosun,Yeni Dünya,Yer Elması,Yıldız Çiçeği',
+          ulke: 'Yunanistan,Yemen,Yeni Zelanda',
+          esya: 'Yastık,Yorgan,Yatak,Yüzük,Yelken,Yazıcı,Yelek,Yağmurluk,Yemek Masası,Yürüyüş Bandı',
+          yemek: 'Yaprak Sarma,Yoğurt,Yumurta,Yayla Çorbası,Yaş Pasta,Yufka Böreği,Yoğurtlu Kebap,Yalancı Dolma,Yulaf Lapası',
+          film: 'Yargı,Yabancı Damat,Yüzüklerin Efendisi,Yeşil Yol,Yalı Çapkını,Yalan Dünya,Yahşi Batı,Yol',
+          unlu: 'Yıldız Tilbe,Yılmaz Erdoğan,Yusuf Yazıcı,Yunus Akgün,Yalın,Yeşim Salkım,Yılmaz Güney,Yusuf Dikeç,Yıldız Çağrı Atiksoy',
+          meslek: 'Yazar,Yazılımcı,Yönetmen,Yüzücü,Yargıç,Yemek Eleştirmeni,Yüksek Mühendis,Yedek Subay,Yol Mühendisi'
+        },
+        Z: {
+          isim: 'Zeynep,Zafer,Zehra,Zeki,Zümra,Ziya,Zeliha,Zeynel,Zübeyde,Zülfü,Zümrüt',
+          sehir: 'Zonguldak,Zile,Zara,Zürih,Zagreb,Zaragoza',
+          hayvan: 'Zürafa,Zebra,Zargana,Zehirli Ok Kurbağası',
+          bitki: 'Zeytin,Zambak,Zencefil,Zerdali,Zakkum,Zerdeçal',
+          ulke: 'Zambiya,Zimbabve',
+          esya: 'Zil,Zarf,Zımba,Zincir,Zırh,Zımpara,Zigon Sehpa,Zurna',
+          yemek: 'Zeytinyağlı Sarma,Zerde,Zeytin Ezmesi,Zülbiye,Zeytin Salatası,Zencefilli Kurabiye',
+          film: 'Züğürt Ağa,Zindan Adası,Zorro,Zaman Makinesi,Zalim İstanbul,Zamanın Çarkı',
+          unlu: 'Zeki Müren,Zinedine Zidane,Zlatan Ibrahimovic,Zeynep Bastık,Zülfü Livaneli,Zerrin Özer,Zerrin Tekindor,Zeki Alasya',
+          meslek: 'Ziraat Mühendisi,Zabıt Katibi,Zabıta,Zanaatkar,Zoolog'
+        }
+      };
+
+      function buildCoreDict() {
+        const dict = {};
+        for (const [letter, cats] of Object.entries(CORE_RAW)) {
+          dict[letter] = {};
+          for (const [catId, csv] of Object.entries(cats)) {
+            dict[letter][catId] = csv.split(',').map(s => s.trim()).filter(Boolean);
+          }
+        }
+        return dict;
+      }
+
+      const CORE_DICT = buildCoreDict();
+
+      /* =========================================================================
+       * 2. TURKISH LANGUAGE UTILS & NORMALIZATION
+       * ========================================================================= */
+      function trUpper(str) {
+        return String(str || '').trim().toLocaleUpperCase('tr-TR');
+      }
+
+      function trLower(str) {
+        return String(str || '').trim().toLocaleLowerCase('tr-TR');
+      }
+
+      function cleanInputText(str) {
+        return String(str || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function normalizeAnswer(str) {
+        return trLower(cleanInputText(str));
+      }
+
+      function getFirstLetter(str) {
+        const cleaned = cleanInputText(str);
+        if (!cleaned) return '';
+        return trUpper(cleaned.charAt(0));
+      }
+
+      function toDictKey(str) {
+        const norm = normalizeAnswer(str);
+        if (norm.length < 2 || norm.length > 40) return '';
+        // Allow Turkish letters, numbers, and spaces
+        if (!/^[a-zçğıöşü0-9 ]+$/i.test(norm)) return '';
+        return norm.replace(/\s+/g, '_');
+      }
+
+      function getPlayableLetters(excludeHard) {
+        return excludeHard
+          ? ALL_LETTERS.filter(l => !HARD_LETTERS.has(l))
+          : [...ALL_LETTERS];
+      }
+
+      function isCoreWord(catId, letter, word) {
+        const list = CORE_DICT[letter]?.[catId] || [];
+        const norm = normalizeAnswer(word);
+        return list.some(item => normalizeAnswer(item) === norm);
+      }
+
+      // Folds circumflex accents (â->a, î->i, û->u) for matching, while keeping Turkish letters intact
+      function normalizeForMatch(str) {
+        return normalizeAnswer(str)
+          .replace(/[âàá]/g, 'a')
+          .replace(/[îìí]/g, 'i')
+          .replace(/[ûùú]/g, 'u');
+      }
+
+      function isPlausibleWord(raw) {
+        const cleaned = cleanInputText(raw);
+        if (cleaned.length < 2 || cleaned.length > 45) return false;
+        // Must contain only Turkish letters, spaces, hyphens, or digits (for movies like Arif V 216)
+        if (!/^[a-zA-ZçÇğĞıİöÖşŞüÜ0-9\-' ]+$/.test(cleaned)) return false;
+        // Reject repeated single char spam like "aaa" or "kkkk"
+        if (/(.)\1{2,}/i.test(cleaned)) return false;
+        // Must contain at least one vowel
+        if (!/[aeıioöuüAEIİOÖUÜ]/.test(cleaned)) return false;
+        return true;
+      }
+
+      function findInDictionary(catId, letter, rawWord) {
+        const target = normalizeForMatch(rawWord);
+        if (!target) return false;
+        const pool = getPoolFor(catId, letter);
+        return pool.some(item => normalizeForMatch(item) === target);
+      }
+
+      function findInOtherCategories(excludeCatId, letter, rawWord) {
+        const hits = [];
+        for (const c of CATEGORIES) {
+          if (c.id === excludeCatId) continue;
+          if (findInDictionary(c.id, letter, rawWord)) hits.push(c.label);
+        }
+        return hits;
+      }
+
+      const wikiValidationCache = new Map(); // `${catId}__${norm}` -> boolean
+      const WIKI_CATEGORY_RULES = {
+        isim: {
+          allow: ['kişi adı', 'erkek adı', 'kadın adı', 'ön ad', 'isim', 'verilen ad', 'ünisex ad', 'kökenli'],
+          deny: ['ilidir', 'ilçesidir', 'şehirdir', 'ülkedir', 'başkentidir']
+        },
+        sehir: {
+          allow: ['ili', 'ilçesi', 'şehri', 'kenti', 'başkenti', 'belediyesi', 'eyaleti', 'kasabası', 'ilidir', 'ilçesidir', 'şehirdir', 'yerleşim', 'mahallesi', 'köyü', 'metropol'],
+          deny: ['erkek adı', 'kadın adı', 'futbolcu', 'şarkıcı', 'sinema filmi', 'televizyon dizisi']
+        },
+        hayvan: {
+          allow: ['hayvan', 'memeli', 'kuş', 'balık', 'sürüngen', 'böcek', 'amfibi', 'yumuşakça', 'örümcek', 'türü', 'cinsi', 'familyası', 'takımından', 'omurgalı', 'omurgasız'],
+          deny: ['ili', 'ilçesi', 'ülke', 'erkek adı', 'kadın adı', 'şarkıcı']
+        },
+        bitki: {
+          allow: ['bitki', 'ağaç', 'çiçek', 'sebze', 'meyve', 'ot', 'çalı', 'familyasından', 'botanik', 'tohum', 'baharat', 'baklagil', 'yapraklı'],
+          deny: ['ili', 'ilçesi', 'ülke', 'futbolcu', 'şarkıcı']
+        },
+        ulke: {
+          allow: ['ülke', 'cumhuriyet', 'krallığı', 'devleti', 'ada ülkesi', 'egemen devlet', 'federasyon', 'prensliği'],
+          deny: ['ilçesi', 'futbolcu', 'şarkıcı', 'erkek adı', 'kadın adı']
+        },
+        esya: {
+          allow: ['alet', 'cihaz', 'mobilya', 'giysi', 'kıyafet', 'araç', 'eşya', 'gereç', 'müzik aleti', 'mutfak', 'ev eşyası', 'makine', 'donanım', 'nesne'],
+          deny: ['ili', 'ilçesi', 'ülke', 'futbolcu', 'erkek adı', 'kadın adı']
+        },
+        yemek: {
+          allow: ['yemek', 'tatlı', 'içecek', 'çorba', 'kebap', 'hamur işi', 'mutfağı', 'salata', 'meze', 'kahve', 'çay', 'pasta', 'peynir', 'sos', 'atıştırmalık'],
+          deny: ['ili', 'ilçesi', 'ülke', 'futbolcu', 'erkek adı', 'kadın adı']
+        },
+        film: {
+          allow: ['film', 'dizi', 'televizyon', 'sinema', 'animasyon', 'belgesel', 'komedi', 'dram', 'yapımı', 'yönettiği'],
+          deny: ['ili', 'ilçesi', 'ülke']
+        },
+        unlu: {
+          allow: ['futbolcu', 'oyuncu', 'şarkıcı', 'müzisyen', 'yönetmen', 'siyasetçi', 'yazar', 'sporcu', 'basketbolcu', 'sunucu', 'manken', 'aktris', 'aktör', 'komedyen', 'ressam', 'bilim insanı', 'doğumlu', 'şair', 'teknik direktör'],
+          deny: ['ili', 'ilçesi', 'ülke']
+        },
+        meslek: {
+          allow: ['meslek', 'mesleği', 'uzmanı', 'görevlisi', 'zanaat', 'unvan', 'çalışanı', 'mühendisi', 'doktoru', 'sanatı'],
+          deny: ['ili', 'ilçesi', 'ülke']
+        }
+      };
+
+      async function verifyWordViaWikipedia(catId, letter, rawWord) {
+        const norm = normalizeForMatch(rawWord);
+        const cacheKey = `${catId}__${norm}`;
+        if (wikiValidationCache.has(cacheKey)) return wikiValidationCache.get(cacheKey);
+        if (!navigator.onLine) return false;
+
+        // If the word explicitly belongs to another category in our core dict and NOT this one, reject fast unless it's ambiguous
+        const otherHits = findInOtherCategories(catId, letter, rawWord);
+        if (otherHits.length > 0 && (catId === 'sehir' || catId === 'ulke' || catId === 'bitki' || catId === 'hayvan')) {
+          wikiValidationCache.set(cacheKey, false);
+          return false;
+        }
+
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2400);
+          const q = encodeURIComponent(cleanInputText(rawWord));
+          const url = `https://tr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${q}&srlimit=3&format=json&origin=*`;
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return false;
+          const data = await res.json();
+          const hits = data?.query?.search || [];
+          const rule = WIKI_CATEGORY_RULES[catId];
+          if (!hits.length || !rule) {
+            wikiValidationCache.set(cacheKey, false);
+            return false;
+          }
+
+          const cleanTarget = norm.replace(/\s+/g, ' ');
+          const matched = hits.some(h => {
+            const titleNorm = normalizeForMatch(h.title || '');
+            const snippetPlain = normalizeForMatch((h.snippet || '').replace(/<[^>]+>/g, ' '));
+            const titleSimilar = titleNorm === cleanTarget || titleNorm.startsWith(cleanTarget + ' (');
+            if (!titleSimilar) return false;
+            const text = `${titleNorm} ${snippetPlain}`;
+            const hasAllow = rule.allow.some(kw => text.includes(kw));
+            const hasDeny = rule.deny.some(kw => text.includes(kw));
+            return hasAllow && !hasDeny;
+          });
+
+          wikiValidationCache.set(cacheKey, matched);
+          return matched;
+        } catch {
+          return false;
+        }
+      }
+
+      /* =========================================================================
+       * 3. SOUND ENGINE (WEB AUDIO API - OFFLINE SAFE)
+       * ========================================================================= */
+      const SoundFX = (() => {
+        let ctx = null;
+        let muted = localStorage.getItem('isimsehir_muted') === '1';
+
+        function ensureCtx() {
+          if (muted) return null;
+          if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+            const Ctor = window.AudioContext || window.webkitAudioContext;
+            ctx = new Ctor();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function tone(freq, duration = 0.08, type = 'sine', gainVal = 0.06) {
+          const c = ensureCtx();
+          if (!c) return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime);
+          gain.gain.setValueAtTime(gainVal, c.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start();
+          osc.stop(c.currentTime + duration);
+        }
+
+        return {
+          isMuted: () => muted,
+          toggle: () => {
+            muted = !muted;
+            localStorage.setItem('isimsehir_muted', muted ? '1' : '0');
+            if (!muted) tone(580, 0.08);
+            return muted;
+          },
+          tick: () => tone(740, 0.04, 'triangle', 0.03),
+          urgentTick: () => tone(920, 0.07, 'square', 0.04),
+          stamp: () => { tone(420, 0.07, 'triangle', 0.08); setTimeout(() => tone(620, 0.09, 'sine', 0.06), 45); },
+          chime: () => {
+            tone(523.25, 0.12, 'sine', 0.07);
+            setTimeout(() => tone(659.25, 0.12, 'sine', 0.07), 90);
+            setTimeout(() => tone(783.99, 0.18, 'sine', 0.07), 180);
+          }
+        };
+      })();
+
+      /* =========================================================================
+       * 4. CROWDSOURCED DICTIONARY CACHE (LOCAL + FIREBASE RTDB)
+       * ========================================================================= */
+      let crowdsourcedDict = {}; // { catId: { letter: [word1, word2] } }
+
+      function loadCachedDict() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DICT_KEY);
+          if (raw) crowdsourcedDict = JSON.parse(raw) || {};
+        } catch {
+          crowdsourcedDict = {};
+        }
+        updateDictBadge();
+      }
+
+      function saveCachedDict() {
+        try {
+          localStorage.setItem(STORAGE_DICT_KEY, JSON.stringify(crowdsourcedDict));
+        } catch {}
+        updateDictBadge();
+      }
+
+      function getDictTotalCount() {
+        let count = 0;
+        for (const l of Object.values(CORE_DICT)) {
+          for (const arr of Object.values(l)) count += arr.length;
+        }
+        for (const c of Object.values(crowdsourcedDict)) {
+          for (const arr of Object.values(c)) count += arr.length;
+        }
+        return count;
+      }
+
+      function updateDictBadge() {
+        const el = document.getElementById('dict-stats-badge');
+        if (el) {
+          el.innerHTML = `${svgIcon('book', 13)} <span>${getDictTotalCount()} Kelime</span>`;
+        }
+      }
+
+      function getPoolFor(catId, letter) {
+        const core = CORE_DICT[letter]?.[catId] || [];
+        const extra = crowdsourcedDict[catId]?.[letter] || [];
+        const map = new Map();
+        [...core, ...extra].forEach(w => {
+          const k = normalizeAnswer(w);
+          if (k && !map.has(k)) map.set(k, w);
+        });
+        return Array.from(map.values());
+      }
+
+      /* =========================================================================
+       * 5. SCORING & EVALUATION ENGINE (PURE LOGIC + CATEGORY VALIDATION)
+       * ========================================================================= */
+      function computeRoundEvaluation({
+        letter,
+        categories,
+        participants, // array of { uid, nick, isBot, avatar, online }
+        answersByUid, // { uid: { catId: rawText } }
+        rejectionsByKey, // { `${uid}__${catId}`: { voterUid: true } }
+        strictCategoryCheck = false, // true in offline bot mode
+        lockVerifiedWords = false, // true in online mode so verified words cannot be troll-rejected
+        wikiVerifiedMap = {} // { `${catId}__${norm}`: boolean }
+      }) {
+        const activeHumanVoters = participants.filter(p => !p.isBot && p.online !== false);
+        const results = {};
+        const roundTotals = {};
+        participants.forEach(p => { roundTotals[p.uid] = 0; });
+
+        for (const cat of categories) {
+          const catObj = CATEGORIES.find(c => c.id === cat) || { label: cat };
+          const entries = participants.map(p => {
+            const raw = cleanInputText(answersByUid?.[p.uid]?.[cat] || '');
+            const norm = normalizeAnswer(raw);
+            const plausible = Boolean(raw) && isPlausibleWord(raw);
+            const validStart = plausible && getFirstLetter(raw) === letter;
+
+            // Dictionary & category validation
+            const inDict = validStart && findInDictionary(cat, letter, raw);
+            const matchNorm = normalizeForMatch(raw);
+            const inWiki = validStart && wikiVerifiedMap[`${cat}__${matchNorm}`] === true;
+            const otherCatHits = validStart && !inDict && !inWiki ? findInOtherCategories(cat, letter, raw) : [];
+            const categoryVerified = inDict || inWiki;
+            const lockedBySystem = lockVerifiedWords && categoryVerified;
+
+            const voterPool = p.isBot
+              ? activeHumanVoters.length
+              : activeHumanVoters.filter(h => h.uid !== p.uid).length;
+
+            const key = `${p.uid}__${cat}`;
+            const votesObj = rejectionsByKey?.[key] || {};
+            const rejectCount = Object.keys(votesObj).filter(vUid => votesObj[vUid] === true && vUid !== p.uid).length;
+            const rejectedByVote = validStart && !lockedBySystem && voterPool > 0 && rejectCount > (voterPool / 2);
+
+            // In strict bot mode, unverified words are automatically rejected
+            const rejectedByCategory = strictCategoryCheck && validStart && !categoryVerified;
+            const rejected = !validStart || rejectedByVote || rejectedByCategory;
+
+            return {
+              uid: p.uid,
+              nick: p.nick,
+              avatar: p.avatar || (p.isBot ? 'bot' : 'pen'),
+              isBot: !!p.isBot,
+              raw,
+              norm,
+              plausible,
+              validStart,
+              categoryVerified,
+              lockedBySystem,
+              otherCatHits,
+              rejectedByCategory,
+              rejected,
+              rejectedByVote,
+              rejectCount,
+              voterPool,
+              votesObj,
+              catLabel: catObj.label,
+              duplicate: false,
+              points: 0
+            };
+          });
+
+          const freq = new Map();
+          for (const e of entries) {
+            if (!e.rejected && e.norm) {
+              freq.set(e.norm, (freq.get(e.norm) || 0) + 1);
+            }
+          }
+
+          for (const e of entries) {
+            if (!e.rejected && e.norm) {
+              const count = freq.get(e.norm) || 0;
+              e.duplicate = count > 1;
+              e.points = e.duplicate ? 5 : 10;
+              roundTotals[e.uid] = (roundTotals[e.uid] || 0) + e.points;
+            } else {
+              e.points = 0;
+            }
+          }
+
+          results[cat] = entries;
+        }
+
+        return { results, roundTotals };
+      }
+
+      /* =========================================================================
+       * 6. BOT ENGINE
+       * ========================================================================= */
+      const BOT_PROFILES = {
+        easy: [
+          { nick: 'Çırak Bot', avatar: 'bot' },
+          { nick: 'Papatya Bot', avatar: 'leaf' },
+          { nick: 'Uykucu Bot', avatar: 'coffee' }
+        ],
+        medium: [
+          { nick: 'Kalem Bot', avatar: 'pen' },
+          { nick: 'Kaşif Bot', avatar: 'compass' },
+          { nick: 'Bilge Bot', avatar: 'book' }
+        ],
+        hard: [
+          { nick: 'Üstat Bot', avatar: 'owl' },
+          { nick: 'Şampiyon Bot', avatar: 'crown' },
+          { nick: 'Şimşek Bot', avatar: 'bolt' }
+        ]
+      };
+
+      function generateBotAnswers(letter, categories, difficulty = 'medium') {
+        const answers = {};
+        const fillProb = difficulty === 'hard' ? 0.94 : difficulty === 'medium' ? 0.78 : 0.56;
+
+        for (const catId of categories) {
+          const pool = getPoolFor(catId, letter);
+          if (!pool.length || Math.random() > fillProb) {
+            answers[catId] = '';
+            continue;
+          }
+          if (difficulty === 'easy') {
+            // Easy prefers earlier/common items
+            const sliceMax = Math.min(pool.length, 3);
+            answers[catId] = pool[Math.floor(Math.random() * sliceMax)];
+          } else if (difficulty === 'hard' && pool.length > 2) {
+            // Hard prefers deeper/rarer items
+            const startIdx = Math.floor(pool.length / 2);
+            const idx = startIdx + Math.floor(Math.random() * (pool.length - startIdx));
+            answers[catId] = pool[idx];
+          } else {
+            answers[catId] = pool[Math.floor(Math.random() * pool.length)];
+          }
+        }
+        return answers;
+      }
+
+      function getBotDelayMs(difficulty, roundDurationSec) {
+        const maxMs = Math.max(12000, (roundDurationSec - 5) * 1000);
+        if (difficulty === 'hard') return Math.min(maxMs, 9000 + Math.random() * 14000);
+        if (difficulty === 'medium') return Math.min(maxMs, 15000 + Math.random() * 20000);
+        return Math.min(maxMs, 22000 + Math.random() * 25000);
+      }
+
+      /* =========================================================================
+       * 7. APPLICATION STATE & FIREBASE INTEGRATION
+       * ========================================================================= */
+      let fb = null; // { app, auth, db, authMod, dbMod }
+      let firebaseReady = false;
+      let firebaseInitPromise = null;
+      let authActionPending = false;
+      let serverTimeOffset = 0;
+
+      const state = {
+        user: null, // { uid, nick, avatar, isGuest }
+        selectedRegAvatar: AVATARS[0].id,
+        selectedGuestAvatar: AVATARS[1].id,
+        mode: null, // 'offline' | 'online'
+        currentView: 'view-auth',
+        // Bot setup state
+        botCategories: ['isim', 'sehir', 'hayvan', 'bitki'],
+        // Offline match state
+        offlineMatch: null,
+        // Online room state
+        roomCode: null,
+        roomData: null,
+        roomUnsub: null,
+        presenceInterval: null,
+        hostCheckInterval: null,
+        botTimeouts: [],
+        botScheduledKey: null,
+        finalizingRoundKey: null,
+        onlineWikiCheckKey: null,
+        prevRoomPlayers: null,
+        prevRoomHostUid: null,
+        tickInterval: null,
+        wheelInterval: null,
+        lastAnimatedPhaseKey: null
+      };
+
+      function setBtnLoading(btn, isLoading, loadingText = 'Bekleniyor...') {
+        if (!btn) return;
+        if (isLoading) {
+          if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${loadingText}</span>`;
+        } else {
+          btn.disabled = false;
+          if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+        }
+      }
+
+      function getServerNow() {
+        return Date.now() + serverTimeOffset;
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function showView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        const target = document.getElementById(viewId);
+        if (target) target.classList.add('active');
+        state.currentView = viewId;
+      }
+
+      function clearTimers() {
+        if (state.tickInterval) { clearInterval(state.tickInterval); state.tickInterval = null; }
+        if (state.wheelInterval) { clearInterval(state.wheelInterval); state.wheelInterval = null; }
+        state.botTimeouts.forEach(t => clearTimeout(t));
+        state.botTimeouts = [];
+      }
+
+      function initFirebase() {
+        if (firebaseInitPromise) return firebaseInitPromise;
+        const badge = document.getElementById('conn-status-badge');
+        firebaseInitPromise = (async () => {
+          try {
+            const [{ initializeApp }, authMod, dbMod] = await Promise.all([
+              import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
+              import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'),
+              import('https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js')
+            ]);
+
+            const app = initializeApp(firebaseConfig);
+            const auth = authMod.getAuth(app);
+            const db = dbMod.getDatabase(app);
+
+            fb = { app, auth, db, authMod, dbMod };
+            firebaseReady = true;
+
+            // Listen to server time offset
+            const offsetRef = dbMod.ref(db, '.info/serverTimeOffset');
+            dbMod.onValue(offsetRef, snap => {
+              serverTimeOffset = snap.val() || 0;
+            });
+
+            // Monitor real connection state
+            const connRef = dbMod.ref(db, '.info/connected');
+            dbMod.onValue(connRef, snap => {
+              const connected = snap.val() === true;
+              const dot = document.getElementById('conn-status-dot');
+              if (dot) dot.className = `status-dot ${connected ? 'dot-online' : 'dot-offline'}`;
+              badge.textContent = connected ? 'Çevrimiçi' : 'Bağlantı Bekleniyor';
+              if (connected && state.roomCode && state.user) {
+                reassertOnlinePresence();
+              }
+            });
+
+            // Auth state listener (defers while explicit login/register/guest flow finishes updateProfile)
+            authMod.onAuthStateChanged(auth, async (fbUser) => {
+              if (authActionPending) return;
+              if (fbUser) {
+                const savedProfile = loadSavedProfile();
+                const nick = fbUser.displayName || savedProfile?.nick || 'Oyuncu';
+                const avatar = normalizeAvatarId(savedProfile?.avatar);
+                state.user = {
+                  uid: fbUser.uid,
+                  nick,
+                  avatar,
+                  isGuest: fbUser.isAnonymous
+                };
+                saveUserProfile(state.user);
+                onUserSignedIn();
+                // Background dictionary sync (non-blocking)
+                syncCrowdsourcedDictionary();
+              } else {
+                state.user = null;
+                onUserSignedOut();
+              }
+            });
+          } catch (err) {
+            console.warn('Firebase yüklenemedi (çevrimdışı mod):', err);
+            firebaseReady = false;
+            const dot = document.getElementById('conn-status-dot');
+            if (dot) dot.className = 'status-dot dot-offline';
+            badge.textContent = 'Çevrimdışı (Bot Modu)';
+            const saved = loadSavedProfile();
+            if (saved && saved.nick) {
+              state.user = { ...saved, avatar: normalizeAvatarId(saved.avatar) };
+              onUserSignedIn();
+            }
+          }
+        })();
+        return firebaseInitPromise;
+      }
+
+      function loadSavedProfile() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_USER_KEY) || 'null');
+        } catch { return null; }
+      }
+
+      function saveUserProfile(user) {
+        try {
+          localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(user));
+        } catch {}
+      }
+
+      function onUserSignedIn() {
+        document.getElementById('user-pill').classList.remove('hidden');
+        document.getElementById('btn-logout').classList.remove('hidden');
+        document.getElementById('user-pill-avatar').innerHTML = renderAvatarIcon(state.user.avatar, 15);
+        document.getElementById('user-pill-name').textContent = state.user.nick;
+        document.getElementById('home-nick').textContent = state.user.nick;
+
+        if (!state.roomCode && !state.offlineMatch) {
+          showView('view-home');
+          checkInviteOrReconnect();
+        }
+      }
+
+      function onUserSignedOut() {
+        document.getElementById('user-pill').classList.add('hidden');
+        document.getElementById('btn-logout').classList.add('hidden');
+        document.getElementById('reconnect-banner').classList.add('hidden');
+        cleanupOnlineListeners();
+        clearTimers();
+        state.offlineMatch = null;
+        showView('view-auth');
+      }
+
+      function translateAuthError(code) {
+        switch (code) {
+          case 'auth/email-already-in-use': return 'Bu e-posta adresi zaten kayıtlı.';
+          case 'auth/invalid-email': return 'Geçersiz e-posta adresi.';
+          case 'auth/weak-password': return 'Şifre en az 6 karakter olmalıdır.';
+          case 'auth/invalid-credential':
+          case 'auth/wrong-password':
+          case 'auth/user-not-found': return 'E-posta veya şifre hatalı.';
+          case 'auth/network-request-failed': return 'İnternet bağlantısı kurulamadı.';
+          case 'auth/operation-not-allowed': return 'Firebase Console üzerinden bu giriş yöntemi açılmalı.';
+          default: return 'Giriş sırasında bir hata oluştu.';
+        }
+      }
+
+      async function syncCrowdsourcedDictionary() {
+        if (!firebaseReady || !fb) return;
+        try {
+          const snap = await fb.dbMod.get(fb.dbMod.ref(fb.db, 'dictionary'));
+          if (!snap.exists()) return;
+          const data = snap.val();
+          const next = {};
+          for (const [catId, lettersObj] of Object.entries(data || {})) {
+            next[catId] = {};
+            for (const [letter, wordsObj] of Object.entries(lettersObj || {})) {
+              const list = [];
+              for (const entry of Object.values(wordsObj || {})) {
+                // Require at least 2 approvals across sessions/games to guard against trolling
+                if (entry && entry.word && (entry.approvals || 0) >= 2) {
+                  list.push(entry.word);
+                }
+              }
+              if (list.length) next[catId][letter] = list;
+            }
+          }
+          crowdsourcedDict = next;
+          saveCachedDict();
+        } catch (err) {
+          console.warn('Sözlük senkronizasyon hatası:', err);
+        }
+      }
+
+      async function pushApprovedWordsToDictionary(letter, categories, results, roomCode) {
+        if (!firebaseReady || !fb) return;
+        const writes = [];
+        for (const catId of categories) {
+          const entries = results[catId] || [];
+          for (const e of entries) {
+            if (e.isBot || e.rejected || !e.raw) continue;
+            if (isCoreWord(catId, letter, e.raw)) continue;
+            const key = toDictKey(e.raw);
+            if (!key) continue;
+            // Format nicely with uppercase first letter
+            const formatted = trUpper(e.raw.charAt(0)) + trLower(e.raw.slice(1));
+            const wordRef = fb.dbMod.ref(fb.db, `dictionary/${catId}/${letter}/${key}`);
+            writes.push(
+              fb.dbMod.runTransaction(wordRef, (curr) => {
+                // Prevent counting same room twice
+                if (curr && curr.lastRoom === roomCode) return curr;
+                return {
+                  word: curr?.word || formatted,
+                  approvals: (curr?.approvals || 0) + 1,
+                  lastRoom: roomCode
+                };
+              }).catch(() => {})
+            );
+          }
+        }
+        if (writes.length) await Promise.all(writes);
+      }
+
+      /* =========================================================================
+       * 8. ONLINE ROOM MANAGEMENT, HOST TRANSFER & 60s RECONNECT
+       * ========================================================================= */
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      }
+
+      function saveActiveRoomCode(code) {
+        try {
+          if (code) localStorage.setItem(STORAGE_ROOM_KEY, code);
+          else localStorage.removeItem(STORAGE_ROOM_KEY);
+        } catch {}
+      }
+
+      function checkInviteOrReconnect() {
+        const params = new URLSearchParams(window.location.search);
+        const invite = params.get('oda');
+        if (invite) {
+          const clean = invite.trim().toUpperCase();
+          document.getElementById('join-code-input').value = clean;
+          window.history.replaceState({}, '', window.location.pathname);
+          joinOnlineRoom(clean);
+          return;
+        }
+        const savedRoom = localStorage.getItem(STORAGE_ROOM_KEY);
+        if (savedRoom && firebaseReady) {
+          checkRejoinEligibility(savedRoom);
+        }
+      }
+
+      async function checkRejoinEligibility(code) {
+        if (!firebaseReady || !fb || !state.user) return;
+        try {
+          const snap = await fb.dbMod.get(fb.dbMod.ref(fb.db, `rooms/${code}`));
+          if (!snap.exists()) {
+            saveActiveRoomCode(null);
+            return;
+          }
+          const room = snap.val();
+          if (isRoomExpired(room)) {
+            await fb.dbMod.remove(fb.dbMod.ref(fb.db, `rooms/${code}`));
+            saveActiveRoomCode(null);
+            return;
+          }
+          if (room.players && room.players[state.user.uid]) {
+            document.getElementById('reconnect-text').textContent = `${code} kodlu odana geri dönebilirsin.`;
+            document.getElementById('reconnect-banner').classList.remove('hidden');
+          } else {
+            saveActiveRoomCode(null);
+          }
+        } catch {}
+      }
+
+      function isRoomExpired(room) {
+        if (!room || !room.players) return true;
+        const humans = Object.values(room.players).filter(p => !p.isBot);
+        if (humans.length === 0) return true;
+        const anyOnline = humans.some(p => p.online === true);
+        if (anyOnline) return false;
+        const now = getServerNow();
+        const latestDisconnect = Math.max(...humans.map(p => p.disconnectedAt || p.lastSeen || room.lastActiveAt || 0));
+        return (now - latestDisconnect) > GRACE_PERIOD_MS;
+      }
+
+      async function createOnlineRoom() {
+        if (!firebaseReady || !fb) return showToast('Online oynamak için internet bağlantısı gerekir.', 'error');
+        if (!state.user) return;
+
+        let code = generateRoomCode();
+        // Ensure unique code
+        for (let i = 0; i < 4; i++) {
+          const snap = await fb.dbMod.get(fb.dbMod.ref(fb.db, `rooms/${code}`));
+          if (!snap.exists() || isRoomExpired(snap.val())) break;
+          code = generateRoomCode();
+        }
+
+        const now = fb.dbMod.serverTimestamp();
+        const roomObj = {
+          code,
+          status: 'lobby',
+          hostUid: state.user.uid,
+          createdAt: now,
+          lastActiveAt: now,
+          settings: {
+            categories: ['isim', 'sehir', 'hayvan', 'bitki'],
+            totalRounds: 5,
+            roundDuration: 60,
+            excludeHardLetters: true
+          },
+          players: {
+            [state.user.uid]: {
+              uid: state.user.uid,
+              nick: state.user.nick,
+              avatar: state.user.avatar,
+              isBot: false,
+              joinedAt: now,
+              online: true,
+              lastSeen: now,
+              disconnectedAt: null,
+              score: 0,
+              ready: false,
+              reviewDone: false
+            }
+          }
+        };
+
+        await fb.dbMod.set(fb.dbMod.ref(fb.db, `rooms/${code}`), roomObj);
+        subscribeToRoom(code);
+        showToast(`Oda ${code} kuruldu!`, 'success');
+      }
+
+      async function joinOnlineRoom(rawCode) {
+        if (!firebaseReady || !fb) return showToast('Online oynamak için internet bağlantısı gerekir.', 'error');
+        if (!state.user) return;
+
+        const code = String(rawCode || '').trim().toUpperCase();
+        if (code.length < 4) return showToast('Geçerli bir oda kodu gir.', 'error');
+
+        const roomRef = fb.dbMod.ref(fb.db, `rooms/${code}`);
+        const snap = await fb.dbMod.get(roomRef);
+        if (!snap.exists()) return showToast('Böyle bir oda bulunamadı.', 'error');
+
+        const room = snap.val();
+        if (isRoomExpired(room)) {
+          await fb.dbMod.remove(roomRef);
+          saveActiveRoomCode(null);
+          return showToast('Bu oda tüm oyuncular çıktığı için kapanmış.', 'error');
+        }
+
+        const existingPlayer = room.players?.[state.user.uid];
+        const totalCount = Object.keys(room.players || {}).length;
+
+        if (!existingPlayer) {
+          if (totalCount >= 4) return showToast('Oda dolu (Maksimum 4 kişi).', 'error');
+          if (room.status !== 'lobby') return showToast('Oyun zaten başlamış, sadece düşen oyuncular geri dönebilir.', 'error');
+
+          const now = fb.dbMod.serverTimestamp();
+          await fb.dbMod.set(fb.dbMod.ref(fb.db, `rooms/${code}/players/${state.user.uid}`), {
+            uid: state.user.uid,
+            nick: state.user.nick,
+            avatar: state.user.avatar,
+            isBot: false,
+            joinedAt: now,
+            online: true,
+            lastSeen: now,
+            disconnectedAt: null,
+            score: 0,
+            ready: false,
+            reviewDone: false
+          });
+        } else {
+          // Reconnect!
+          await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${code}/players/${state.user.uid}`), {
+            online: true,
+            disconnectedAt: null,
+            lastSeen: fb.dbMod.serverTimestamp(),
+            nick: state.user.nick,
+            avatar: state.user.avatar
+          });
+          showToast('Odaya yeniden bağlandın!', 'success');
+        }
+
+        subscribeToRoom(code);
+      }
+
+      async function reassertOnlinePresence() {
+        if (!firebaseReady || !fb || !state.roomCode || !state.user) return;
+        const pRef = fb.dbMod.ref(fb.db, `rooms/${state.roomCode}/players/${state.user.uid}`);
+        try {
+          await fb.dbMod.onDisconnect(pRef).update({
+            online: false,
+            disconnectedAt: fb.dbMod.serverTimestamp()
+          });
+          await fb.dbMod.update(pRef, {
+            online: true,
+            disconnectedAt: null,
+            lastSeen: fb.dbMod.serverTimestamp()
+          });
+        } catch {}
+      }
+
+      function subscribeToRoom(code) {
+        cleanupOnlineListeners();
+        state.mode = 'online';
+        state.roomCode = code;
+        saveActiveRoomCode(code);
+        document.getElementById('reconnect-banner').classList.add('hidden');
+
+        reassertOnlinePresence();
+
+        const roomRef = fb.dbMod.ref(fb.db, `rooms/${code}`);
+        state.roomUnsub = fb.dbMod.onValue(roomRef, (snap) => {
+          if (!snap.exists()) {
+            showToast('Oda kapatıldı.', 'info');
+            cleanupOnlineListeners();
+            saveActiveRoomCode(null);
+            showView('view-home');
+            return;
+          }
+          const room = snap.val();
+          if (!room.players || !room.players[state.user.uid]) {
+            // Player was pruned after >60s disconnect or left
+            showToast('Odadan ayrıldın veya bağlantı süren doldu.', 'info');
+            cleanupOnlineListeners();
+            saveActiveRoomCode(null);
+            showView('view-home');
+            return;
+          }
+          state.roomData = room;
+          handleOnlineRoomSnapshot(room);
+        });
+
+        // Periodic heartbeat & host/grace monitor
+        state.hostCheckInterval = setInterval(() => {
+          if (!state.roomData || !state.user) return;
+          runOnlineRoomMaintenance(state.roomData);
+        }, 2000);
+      }
+
+      function cleanupOnlineListeners() {
+        if (state.roomUnsub) { state.roomUnsub(); state.roomUnsub = null; }
+        if (state.hostCheckInterval) { clearInterval(state.hostCheckInterval); state.hostCheckInterval = null; }
+        state.roomCode = null;
+        state.roomData = null;
+        state.lastAnimatedPhaseKey = null;
+        state.botScheduledKey = null;
+        state.finalizingRoundKey = null;
+        state.onlineWikiCheckKey = null;
+        state.prevRoomPlayers = null;
+        state.prevRoomHostUid = null;
+      }
+
+      async function leaveOnlineRoomExplicit() {
+        const code = state.roomCode;
+        const uid = state.user?.uid;
+        clearTimers();
+        saveActiveRoomCode(null);
+
+        if (firebaseReady && fb && code && uid) {
+          const pRef = fb.dbMod.ref(fb.db, `rooms/${code}/players/${uid}`);
+          try { await fb.dbMod.onDisconnect(pRef).cancel(); } catch {}
+          try {
+            const roomSnap = await fb.dbMod.get(fb.dbMod.ref(fb.db, `rooms/${code}`));
+            if (roomSnap.exists()) {
+              const room = roomSnap.val();
+              const remainingHumans = Object.values(room.players || {}).filter(p => !p.isBot && p.uid !== uid);
+              if (remainingHumans.length === 0) {
+                // Last human left -> immediately delete room
+                await fb.dbMod.remove(fb.dbMod.ref(fb.db, `rooms/${code}`));
+              } else {
+                await fb.dbMod.remove(pRef);
+                if (room.hostUid === uid) {
+                  remainingHumans.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+                  const nextOnline = remainingHumans.find(p => p.online) || remainingHumans[0];
+                  if (nextOnline) {
+                    await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${code}`), { hostUid: nextOnline.uid });
+                  }
+                }
+              }
+            }
+          } catch (e) { console.warn(e); }
+        }
+
+        cleanupOnlineListeners();
+        state.mode = null;
+        showView('view-home');
+      }
+
+      // Handles deterministic host transfer, 60s expired player pruning, and host-driven phase transitions
+      async function runOnlineRoomMaintenance(room) {
+        if (!firebaseReady || !fb || !state.user || !room.players) return;
+        const now = getServerNow();
+        const playersArr = Object.values(room.players);
+        const onlineHumans = playersArr
+          .filter(p => !p.isBot && p.online === true)
+          .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+        if (onlineHumans.length === 0) return;
+
+        // 1. Host Transfer if current host is missing or offline
+        const currentHost = room.players[room.hostUid];
+        if (!currentHost || currentHost.online !== true) {
+          const nextHost = onlineHumans[0];
+          if (nextHost && nextHost.uid === state.user.uid) {
+            await fb.dbMod.runTransaction(fb.dbMod.ref(fb.db, `rooms/${room.code}/hostUid`), (curr) => {
+              const h = room.players[curr];
+              if (!h || h.online !== true) return state.user.uid;
+              return curr;
+            }).catch(() => {});
+          }
+          return;
+        }
+
+        // Only the active Host runs maintenance & automatic phase transitions
+        if (room.hostUid !== state.user.uid) return;
+
+        // 2. Prune players disconnected > 60 seconds
+        for (const p of playersArr) {
+          if (!p.isBot && p.online === false && p.disconnectedAt && (now - p.disconnectedAt > GRACE_PERIOD_MS)) {
+            await fb.dbMod.remove(fb.dbMod.ref(fb.db, `rooms/${room.code}/players/${p.uid}`)).catch(() => {});
+          }
+        }
+
+        // 3. Phase transitions driven by Host
+        if (room.status === 'drawing' && room.game) {
+          const startedAt = room.game.drawingStartedAt || 0;
+          if (startedAt && now >= startedAt + 2600) {
+            const durMs = (room.settings?.roundDuration || 60) * 1000;
+            await fb.dbMod.runTransaction(fb.dbMod.ref(fb.db, `rooms/${room.code}/status`), (curr) => {
+              return curr === 'drawing' ? 'playing' : curr;
+            }).then(async (res) => {
+              if (res.committed) {
+                const playNow = getServerNow();
+                await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${room.code}/game`), {
+                  roundStartedAt: playNow,
+                  roundEndsAt: playNow + durMs
+                }).catch(() => {});
+              }
+            }).catch(() => {});
+          }
+        } else if (room.status === 'playing' && room.game) {
+          const endsAt = room.game.roundEndsAt || 0;
+          const allOnlineHumansReady = onlineHumans.every(p => p.ready === true);
+          const bots = playersArr.filter(p => p.isBot);
+          const allBotsReady = bots.every(b => b.ready === true);
+
+          // If all humans are ready (even if bots aren't yet) OR timer expired (+800ms grace for auto-submits)
+          if (allOnlineHumansReady || (endsAt > 0 && now >= endsAt + 800)) {
+            // Ensure any unsubmitted bots submit immediately
+            if (!allBotsReady) {
+              const r = room.game.currentRound;
+              const letter = room.game.currentLetter;
+              const cats = room.settings?.categories || [];
+              const updates = {};
+              for (const b of bots) {
+                if (!b.ready) {
+                  updates[`game/answers/${r}/${b.uid}`] = generateBotAnswers(letter, cats, b.difficulty || 'medium');
+                  updates[`players/${b.uid}/ready`] = true;
+                }
+              }
+              await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${room.code}`), updates).catch(() => {});
+            }
+
+            // Transition to review
+            await fb.dbMod.runTransaction(fb.dbMod.ref(fb.db, `rooms/${room.code}/status`), (curr) => {
+              return curr === 'playing' ? 'review' : curr;
+            }).catch(() => {});
+          }
+        } else if (room.status === 'review' && room.game) {
+          const r = room.game.currentRound;
+          const checkKey = `${room.code}_${r}`;
+          if (!room.game.wikiVerified?.[r] && state.onlineWikiCheckKey !== checkKey) {
+            state.onlineWikiCheckKey = checkKey;
+            verifyOnlineRoundAnswersByHost(room);
+          }
+          const allOnlineDone = onlineHumans.every(p => p.reviewDone === true);
+          if (allOnlineDone && !room.game.roundResultsApplied) {
+            await finalizeOnlineRoundScores(room);
+          }
+        }
+      }
+
+      async function verifyOnlineRoundAnswersByHost(room) {
+        if (!firebaseReady || !fb || !room.game) return;
+        const r = room.game.currentRound;
+        const letter = room.game.currentLetter;
+        const cats = room.settings?.categories || [];
+        const answersByUid = room.game?.answers?.[r] || {};
+        const participants = Object.values(room.players || {});
+        const verifiedMap = {};
+        const jobs = [];
+
+        for (const p of participants) {
+          if (p.isBot) continue;
+          const ansObj = answersByUid[p.uid] || {};
+          for (const catId of cats) {
+            const raw = cleanInputText(ansObj[catId] || '');
+            if (!raw || !isPlausibleWord(raw) || getFirstLetter(raw) !== letter) continue;
+            if (findInDictionary(catId, letter, raw)) continue;
+            const matchNorm = normalizeForMatch(raw);
+            const mapKey = `${catId}__${matchNorm}`;
+            if (mapKey in verifiedMap) continue;
+            verifiedMap[mapKey] = false;
+            jobs.push(
+              verifyWordViaWikipedia(catId, letter, raw).then(ok => {
+                verifiedMap[mapKey] = ok;
+              })
+            );
+          }
+        }
+
+        if (jobs.length) await Promise.all(jobs);
+        // Always write marker so clients know system check finished
+        verifiedMap._done = true;
+        await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${room.code}/game`), {
+          [`wikiVerified/${r}`]: verifiedMap
+        }).catch(() => {});
+      }
+
+      async function finalizeOnlineRoundScores(room) {
+        if (!firebaseReady || !fb) return;
+        const r = room.game.currentRound;
+        const lockKey = `${room.code}_${r}`;
+        if (state.finalizingRoundKey === lockKey) return;
+        state.finalizingRoundKey = lockKey;
+
+        try {
+          const txRes = await fb.dbMod.runTransaction(fb.dbMod.ref(fb.db, `rooms/${room.code}/game/roundResultsApplied`), (curr) => {
+            if (curr === true) return;
+            return true;
+          });
+          if (!txRes.committed) return;
+
+          const letter = room.game.currentLetter;
+          const cats = room.settings?.categories || [];
+          const participants = Object.values(room.players || {});
+          const answersByUid = room.game?.answers?.[r] || {};
+          const rejectionsByKey = room.game?.rejections?.[r] || {};
+          const wikiVerifiedMap = room.game?.wikiVerified?.[r] || {};
+
+          const { results, roundTotals } = computeRoundEvaluation({
+            letter,
+            categories: cats,
+            participants,
+            answersByUid,
+            rejectionsByKey,
+            strictCategoryCheck: false,
+            lockVerifiedWords: true,
+            wikiVerifiedMap
+          });
+
+          const updates = {};
+          updates[`game/roundScores/${r}`] = roundTotals;
+          for (const p of participants) {
+            updates[`players/${p.uid}/score`] = (p.score || 0) + (roundTotals[p.uid] || 0);
+          }
+          updates[`status`] = 'summary';
+
+          await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${room.code}`), updates);
+          pushApprovedWordsToDictionary(letter, cats, results, room.code);
+        } finally {
+          if (state.finalizingRoundKey === lockKey) state.finalizingRoundKey = null;
+        }
+      }
+
+      /* =========================================================================
+       * 9. ONLINE ROOM UI HANDLERS & LIVE PRESENCE NOTIFICATIONS
+       * ========================================================================= */
+      function trackRoomPresenceChanges(room) {
+        const currPlayers = room.players || {};
+        const prevPlayers = state.prevRoomPlayers;
+        const myUid = state.user?.uid;
+
+        if (prevPlayers) {
+          for (const [uid, currP] of Object.entries(currPlayers)) {
+            if (uid === myUid || currP.isBot) continue;
+            const prevP = prevPlayers[uid];
+            if (!prevP) {
+              showToast(`${currP.nick} odaya katıldı.`, 'info');
+            } else if (prevP.online === true && currP.online === false) {
+              showToast(`${currP.nick} bağlantısı koptu! (60 sn içinde dönebilir)`, 'error');
+            } else if (prevP.online === false && currP.online === true) {
+              showToast(`${currP.nick} odaya geri döndü!`, 'success');
+            }
+          }
+          for (const [uid, prevP] of Object.entries(prevPlayers)) {
+            if (uid === myUid || prevP.isBot) continue;
+            if (!currPlayers[uid]) {
+              showToast(`${prevP.nick} odadan ayrıldı.`, 'info');
+            }
+          }
+          if (state.prevRoomHostUid && room.hostUid && state.prevRoomHostUid !== room.hostUid) {
+            const newHost = currPlayers[room.hostUid];
+            if (newHost) {
+              showToast(newHost.uid === myUid ? 'Oda yöneticisi artık sensin!' : `Oda yöneticiliği ${newHost.nick} oyuncusuna geçti.`, 'info');
+            }
+          }
+        }
+
+        // Deep-enough snapshot of online/presence state
+        const snapCopy = {};
+        for (const [uid, p] of Object.entries(currPlayers)) {
+          snapCopy[uid] = { nick: p.nick, online: p.online, isBot: p.isBot };
+        }
+        state.prevRoomPlayers = snapCopy;
+        state.prevRoomHostUid = room.hostUid;
+      }
+
+      function renderLivePlayersStrip(containerId, room) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        if (!room || !room.players) {
+          el.classList.add('hidden');
+          return;
+        }
+        const players = Object.values(room.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        el.classList.remove('hidden');
+        el.innerHTML = players.map(p => {
+          const isHost = p.uid === room.hostUid;
+          const offline = !p.isBot && p.online === false;
+          const cls = offline ? 'disconnected' : (p.ready ? 'ready' : '');
+          const statusLabel = offline
+            ? 'Bağlantı Koptu'
+            : (room.status === 'playing' ? (p.ready ? 'Hazır' : 'Yazıyor') : `${p.score || 0} P`);
+          return `
+            <span class="live-chip ${cls}">
+              <span class="status-dot ${offline ? 'dot-offline' : 'dot-online'}"></span>
+              ${renderAvatarIcon(p.isBot ? 'bot' : p.avatar, 13)}
+              <span>${escapeHtml(p.nick)}${isHost ? ' (Yön.)' : ''}</span>
+              <span style="opacity:0.75;font-weight:600;">• ${statusLabel}</span>
+            </span>
+          `;
+        }).join('');
+      }
+
+      function handleOnlineRoomSnapshot(room) {
+        trackRoomPresenceChanges(room);
+        const isHost = room.hostUid === state.user.uid;
+        const status = room.status;
+        const r = room.game?.currentRound || 1;
+        const phaseKey = `${status}_${r}`;
+
+        if (status === 'lobby') {
+          clearTimers();
+          renderOnlineLobby(room, isHost);
+          showView('view-lobby');
+        } else if (status === 'drawing') {
+          renderDrawingScreen(room.game.currentRound, room.settings.totalRounds, room.game.currentLetter, phaseKey);
+          renderLivePlayersStrip('drawing-live-players', room);
+          showView('view-drawing');
+        } else if (status === 'playing') {
+          renderOnlinePlaying(room, isHost, phaseKey);
+          renderLivePlayersStrip('playing-live-players', room);
+          showView('view-playing');
+        } else if (status === 'review') {
+          clearTimers();
+          renderOnlineReview(room, phaseKey);
+          showView('view-review');
+        } else if (status === 'summary') {
+          clearTimers();
+          renderSummaryScreen(
+            room.game.currentRound,
+            room.settings.totalRounds,
+            Object.values(room.players || {}),
+            room.game.roundScores?.[r] || {},
+            isHost,
+            'online'
+          );
+          showView('view-summary');
+        } else if (status === 'finished') {
+          clearTimers();
+          renderPodiumScreen(Object.values(room.players || {}), isHost, 'online');
+          showView('view-podium');
+        }
+      }
+
+      function renderOnlineLobby(room, isHost) {
+        document.getElementById('lobby-room-code').textContent = room.code;
+        const players = Object.values(room.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        document.getElementById('lobby-player-count').textContent = players.length;
+
+        const roleBadge = document.getElementById('lobby-role-badge');
+        roleBadge.innerHTML = isHost
+          ? `${svgIcon('crown', 13)} <span>Oda Yöneticisi</span>`
+          : `${svgIcon('user', 13)} <span>Oyuncu</span>`;
+        roleBadge.className = `mode-badge ${isHost ? 'badge-amber' : 'badge-blue'}`;
+
+        const listEl = document.getElementById('lobby-players');
+        listEl.innerHTML = '';
+
+        players.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'player-row';
+          const isPlayerHost = p.uid === room.hostUid;
+          const statusHtml = p.isBot
+            ? `<span class="mode-badge badge-green">${svgIcon('bot', 13)} <span>Bot (${diffLabel(p.difficulty)})</span></span>`
+            : `<span class="status-dot ${p.online ? 'dot-online' : 'dot-offline'}" title="${p.online ? 'Çevrimiçi' : 'Bağlantı koptu (60s)'}"></span>`;
+
+          row.innerHTML = `
+            <div class="player-info">
+              <div class="player-avatar ${p.isBot ? 'is-bot' : ''}">${renderAvatarIcon(p.isBot ? 'bot' : p.avatar, 18)}</div>
+              <div>
+                <div class="player-name icon-inline">${escapeHtml(p.nick)} ${isPlayerHost ? svgIcon('crown', 14) : ''} ${p.uid === state.user.uid ? '<span class="muted">(Sen)</span>' : ''}</div>
+                <div class="muted" style="font-size:11px;">${p.isBot ? 'Yapay Zeka Oyuncu' : (p.online ? 'Hazır' : 'Bağlantısı koptu — bekleniyor')}</div>
+              </div>
+            </div>
+            <div class="row-gap">
+              ${statusHtml}
+              ${isHost && p.isBot ? `<button class="btn btn-outline btn-sm" data-remove-bot="${p.uid}" type="button">Kaldır</button>` : ''}
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+
+        // Empty slots
+        for (let i = players.length; i < 4; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'player-row empty';
+          empty.textContent = `Boş Koltuk #${i + 1} — Oyuncu veya bot bekleniyor`;
+          listEl.appendChild(empty);
+        }
+
+        // Remove bot handlers
+        listEl.querySelectorAll('[data-remove-bot]').forEach(btn => {
+          btn.onclick = () => {
+            const bUid = btn.getAttribute('data-remove-bot');
+            fb.dbMod.remove(fb.dbMod.ref(fb.db, `rooms/${room.code}/players/${bUid}`));
+          };
+        });
+
+        // Host bot controls
+        const botCtrl = document.getElementById('lobby-bot-controls');
+        if (isHost && players.length < 4) botCtrl.classList.remove('hidden');
+        else botCtrl.classList.add('hidden');
+
+        // Settings
+        const settings = room.settings || { categories: ['isim', 'sehir', 'hayvan', 'bitki'], totalRounds: 5, roundDuration: 60, excludeHardLetters: true };
+        const selectedCats = settings.categories || [];
+        document.getElementById('lobby-cat-count').textContent = selectedCats.length;
+        document.getElementById('lobby-cat-presets').classList.toggle('hidden', !isHost);
+        document.getElementById('settings-lock-note').textContent = isHost ? 'Yönetici olarak düzenleyebilirsin' : 'Sadece oda yöneticisi düzenleyebilir';
+
+        const catPicker = document.getElementById('lobby-cat-picker');
+        catPicker.innerHTML = '';
+        CATEGORIES.forEach(c => {
+          const selected = selectedCats.includes(c.id);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `cat-chip ${selected ? 'selected' : ''} ${isHost ? '' : 'readonly'}`;
+          chip.innerHTML = `${svgIcon(c.icon, 15)} <span>${c.label}</span>`;
+          if (isHost) {
+            chip.onclick = () => toggleOnlineCategory(c.id, selectedCats);
+          } else {
+            chip.disabled = true;
+          }
+          catPicker.appendChild(chip);
+        });
+
+        const roundsEl = document.getElementById('lobby-rounds');
+        const durEl = document.getElementById('lobby-duration');
+        const hardEl = document.getElementById('lobby-exclude-hard');
+
+        roundsEl.value = String(settings.totalRounds || 5);
+        durEl.value = String(settings.roundDuration || 60);
+        hardEl.checked = settings.excludeHardLetters !== false;
+
+        roundsEl.disabled = !isHost;
+        durEl.disabled = !isHost;
+        hardEl.disabled = !isHost;
+
+        document.getElementById('btn-start-online-game').classList.toggle('hidden', !isHost);
+        document.getElementById('lobby-wait-host-msg').classList.toggle('hidden', isHost);
+      }
+
+      async function toggleOnlineCategory(catId, currentList) {
+        if (!state.roomData || state.roomData.hostUid !== state.user.uid) return;
+        let next = [...currentList];
+        if (next.includes(catId)) {
+          if (next.length <= 3) return showToast('En az 3 kategori seçili olmalı.', 'error');
+          next = next.filter(id => id !== catId);
+        } else {
+          next.push(catId);
+        }
+        await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${state.roomCode}/settings`), { categories: next });
+      }
+
+      async function startOnlineRound(room, roundNum) {
+        const settings = room.settings;
+        const used = room.game?.usedLetters || [];
+        let pool = getPlayableLetters(settings.excludeHardLetters !== false).filter(l => !used.includes(l));
+        if (pool.length === 0) pool = getPlayableLetters(settings.excludeHardLetters !== false);
+        const pickedLetter = pool[Math.floor(Math.random() * pool.length)];
+
+        const players = Object.values(room.players || {});
+        const now = getServerNow();
+        const updates = {
+          status: 'drawing',
+          'game/currentRound': roundNum,
+          'game/currentLetter': pickedLetter,
+          'game/usedLetters': [...used, pickedLetter],
+          'game/drawingStartedAt': now,
+          'game/roundResultsApplied': false
+        };
+        players.forEach(p => {
+          updates[`players/${p.uid}/ready`] = false;
+          updates[`players/${p.uid}/reviewDone`] = false;
+        });
+
+        await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${room.code}`), updates);
+      }
+
+      function scheduleOnlineBots(roomCode, roundNum, letter, categories, durationSec, players) {
+        const bots = players.filter(p => p.isBot);
+        bots.forEach(bot => {
+          const delay = getBotDelayMs(bot.difficulty || 'medium', durationSec);
+          const tid = setTimeout(async () => {
+            if (!state.roomData || state.roomData.code !== roomCode || state.roomData.status !== 'playing') return;
+            if (state.roomData.hostUid !== state.user.uid) return;
+            const ans = generateBotAnswers(letter, categories, bot.difficulty || 'medium');
+            await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${roomCode}`), {
+              [`game/answers/${roundNum}/${bot.uid}`]: ans,
+              [`players/${bot.uid}/ready`]: true
+            }).catch(() => {});
+          }, delay);
+          state.botTimeouts.push(tid);
+        });
+      }
+
+      function renderOnlinePlaying(room, isHost, phaseKey) {
+        const letter = room.game.currentLetter;
+        const round = room.game.currentRound;
+        const totalRounds = room.settings.totalRounds;
+        const categories = room.settings.categories;
+        const myPlayer = room.players[state.user.uid];
+        const isReady = myPlayer?.ready === true;
+
+        document.getElementById('hud-letter').textContent = letter;
+        document.getElementById('hud-round').textContent = `${round}/${totalRounds}`;
+
+        if (isHost && state.botScheduledKey !== phaseKey) {
+          state.botScheduledKey = phaseKey;
+          scheduleOnlineBots(room.code, round, letter, categories, room.settings.roundDuration, Object.values(room.players || {}));
+        }
+
+        if (state.lastAnimatedPhaseKey !== phaseKey) {
+          state.lastAnimatedPhaseKey = phaseKey;
+          SoundFX.chime();
+          const draftKey = `isimsehir_draft_${room.code}_${round}`;
+          let localDraft = {};
+          try { localDraft = JSON.parse(localStorage.getItem(draftKey) || '{}') || {}; } catch {}
+          const savedAns = room.game?.answers?.[round]?.[state.user.uid] || localDraft;
+          buildPlayingInputs(categories, letter, savedAns, draftKey);
+
+          // Start countdown loop
+          if (state.tickInterval) clearInterval(state.tickInterval);
+          let lastSecTick = -1;
+          let autoSubmitted = false;
+
+          const updateTimerUI = () => {
+            const endsAt = room.game.roundEndsAt || getServerNow();
+            const totalMs = (room.settings.roundDuration || 60) * 1000;
+            const remMs = Math.max(0, endsAt - getServerNow());
+            const remSec = Math.ceil(remMs / 1000);
+            const pct = Math.max(0, Math.min(100, (remMs / totalMs) * 100));
+
+            document.getElementById('hud-seconds').textContent = `${remSec} sn`;
+            const fill = document.getElementById('hud-timer-fill');
+            fill.style.width = `${pct}%`;
+            fill.classList.toggle('urgent', remSec <= 10);
+
+            if (remSec <= 10 && remSec > 0 && remSec !== lastSecTick) {
+              lastSecTick = remSec;
+              SoundFX.urgentTick();
+            }
+
+            if (remMs <= 0 && !autoSubmitted) {
+              autoSubmitted = true;
+              if (!state.roomData?.players?.[state.user.uid]?.ready) {
+                submitOnlineRoundAnswers(false);
+              }
+            }
+          };
+
+          updateTimerUI();
+          state.tickInterval = setInterval(updateTimerUI, 250);
+        }
+
+        // Toggle form vs ready waiting screen
+        document.getElementById('playing-form-wrap').classList.toggle('hidden', isReady);
+        document.getElementById('playing-waiting-wrap').classList.toggle('hidden', !isReady);
+        document.getElementById('btn-ready-round').disabled = isReady;
+        document.getElementById('btn-ready-round').innerHTML = isReady
+          ? 'Bekleniyor...'
+          : `${svgIcon('check', 15)} <span>Hazırım</span>`;
+
+        if (isReady) {
+          renderWaitingPills(Object.values(room.players || {}), room.game?.answers?.[round]?.[state.user.uid] || {}, categories);
+        }
+      }
+
+      async function submitOnlineRoundAnswers(playSound = true) {
+        if (!firebaseReady || !fb || !state.roomData || !state.user) return;
+        const room = state.roomData;
+        const r = room.game.currentRound;
+        const cats = room.settings.categories;
+        const answers = collectPlayingInputs(cats);
+
+        if (playSound) SoundFX.stamp();
+        try { localStorage.removeItem(`isimsehir_draft_${room.code}_${r}`); } catch {}
+        await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${room.code}`), {
+          [`game/answers/${r}/${state.user.uid}`]: answers,
+          [`players/${state.user.uid}/ready`]: true
+        }).catch(() => {});
+      }
+
+      function renderOnlineReview(room, phaseKey) {
+        const r = room.game.currentRound;
+        const letter = room.game.currentLetter;
+        const cats = room.settings.categories;
+        const participants = Object.values(room.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        const answersByUid = room.game?.answers?.[r] || {};
+        const rejectionsByKey = room.game?.rejections?.[r] || {};
+        const myPlayer = room.players[state.user.uid];
+
+        if (state.lastAnimatedPhaseKey !== phaseKey) {
+          state.lastAnimatedPhaseKey = phaseKey;
+          SoundFX.stamp();
+        }
+
+        document.getElementById('review-round-num').textContent = r;
+        document.getElementById('review-letter').textContent = letter;
+
+        const btnConfirm = document.getElementById('btn-confirm-review');
+        btnConfirm.disabled = myPlayer?.reviewDone === true;
+        btnConfirm.innerHTML = myPlayer?.reviewDone
+          ? 'Onaylandı (Bekleniyor...)'
+          : `${svgIcon('check', 15)} <span>Puanları Onayla</span>`;
+
+        const wikiVerifiedMap = room.game?.wikiVerified?.[r] || {};
+        const systemVerifying = wikiVerifiedMap._done !== true;
+
+        const statusWrap = document.getElementById('review-ready-status');
+        const playerBadges = participants.filter(p => !p.isBot && p.online !== false).map(p =>
+          `<span class="mode-badge ${p.reviewDone ? 'badge-green' : 'badge-ink'}">${renderAvatarIcon(p.avatar, 13)} <span>${escapeHtml(p.nick)}</span> ${p.reviewDone ? svgIcon('check', 13) : svgIcon('clock', 13)}</span>`
+        ).join('');
+        statusWrap.innerHTML = systemVerifying
+          ? `<span class="mode-badge badge-amber">${svgIcon('clock', 13)} <span>Sistem Kontrolü Yapılıyor...</span></span> ${playerBadges}`
+          : playerBadges;
+
+        const evalData = computeRoundEvaluation({
+          letter,
+          categories: cats,
+          participants,
+          answersByUid,
+          rejectionsByKey,
+          strictCategoryCheck: false,
+          lockVerifiedWords: true,
+          wikiVerifiedMap
+        });
+
+        renderReviewCards(cats, evalData.results, (targetUid, catId, currentlyVoted) => {
+          const voteRef = fb.dbMod.ref(fb.db, `rooms/${room.code}/game/rejections/${r}/${targetUid}__${catId}/${state.user.uid}`);
+          if (currentlyVoted) fb.dbMod.remove(voteRef);
+          else fb.dbMod.set(voteRef, true);
+        });
+      }
+
+      /* =========================================================================
+       * 10. OFFLINE (VS BOTS) GAME MANAGER
+       * ========================================================================= */
+      function startOfflineBotGame() {
+        const cats = [...state.botCategories];
+        if (cats.length < 3) return showToast('En az 3 kategori seçmelisin.', 'error');
+
+        const totalRounds = Number(document.getElementById('bot-rounds').value) || 5;
+        const roundDuration = Number(document.getElementById('bot-duration').value) || 60;
+        const botCount = Number(document.getElementById('bot-count').value) || 2;
+        const difficulty = document.getElementById('bot-difficulty').value || 'medium';
+        const excludeHardLetters = document.getElementById('bot-exclude-hard').checked;
+
+        const botPool = BOT_PROFILES[difficulty] || BOT_PROFILES.medium;
+        const participants = [
+          {
+            uid: state.user.uid,
+            nick: state.user.nick,
+            avatar: state.user.avatar,
+            isBot: false,
+            online: true,
+            score: 0,
+            ready: false
+          }
+        ];
+
+        for (let i = 0; i < botCount; i++) {
+          const prof = botPool[i % botPool.length];
+          participants.push({
+            uid: `bot_${i + 1}`,
+            nick: prof.nick,
+            avatar: prof.avatar,
+            isBot: true,
+            difficulty,
+            online: true,
+            score: 0,
+            ready: false
+          });
+        }
+
+        state.mode = 'offline';
+        state.offlineMatch = {
+          settings: { categories: cats, totalRounds, roundDuration, excludeHardLetters },
+          participants,
+          currentRound: 0,
+          usedLetters: [],
+          currentLetter: '',
+          roundEndsAt: 0,
+          answersByUid: {},
+          rejectionsByKey: {},
+          wikiVerifiedMap: {},
+          lastRoundTotals: {}
+        };
+
+        // Hide live players strip in offline playing/drawing views
+        document.getElementById('playing-live-players').classList.add('hidden');
+        document.getElementById('drawing-live-players').classList.add('hidden');
+        syncCrowdsourcedDictionary();
+        nextOfflineRound();
+      }
+
+      function nextOfflineRound() {
+        clearTimers();
+        const m = state.offlineMatch;
+        m.currentRound += 1;
+
+        if (m.currentRound > m.settings.totalRounds) {
+          renderPodiumScreen(m.participants, true, 'offline');
+          showView('view-podium');
+          return;
+        }
+
+        let pool = getPlayableLetters(m.settings.excludeHardLetters).filter(l => !m.usedLetters.includes(l));
+        if (!pool.length) pool = getPlayableLetters(m.settings.excludeHardLetters);
+        const letter = pool[Math.floor(Math.random() * pool.length)];
+        m.usedLetters.push(letter);
+        m.currentLetter = letter;
+        m.answersByUid = {};
+        m.rejectionsByKey = {};
+        m.wikiVerifiedMap = {};
+        m.participants.forEach(p => { p.ready = false; });
+
+        const phaseKey = `off_draw_${m.currentRound}`;
+        renderDrawingScreen(m.currentRound, m.settings.totalRounds, letter, phaseKey);
+        showView('view-drawing');
+
+        setTimeout(() => {
+          if (!state.offlineMatch || state.mode !== 'offline') return;
+          startOfflinePlayingPhase();
+        }, 2500);
+      }
+
+      function startOfflinePlayingPhase() {
+        const m = state.offlineMatch;
+        const durMs = m.settings.roundDuration * 1000;
+        m.roundEndsAt = Date.now() + durMs;
+
+        document.getElementById('hud-letter').textContent = m.currentLetter;
+        document.getElementById('hud-round').textContent = `${m.currentRound}/${m.settings.totalRounds}`;
+        document.getElementById('playing-form-wrap').classList.remove('hidden');
+        document.getElementById('playing-waiting-wrap').classList.add('hidden');
+        document.getElementById('btn-ready-round').disabled = false;
+        document.getElementById('btn-ready-round').innerHTML = `${svgIcon('check', 15)} <span>Hazırım</span>`;
+
+        SoundFX.chime();
+        buildPlayingInputs(m.settings.categories, m.currentLetter, {});
+        showView('view-playing');
+
+        // Schedule bots
+        m.participants.filter(p => p.isBot).forEach(bot => {
+          const delay = getBotDelayMs(bot.difficulty, m.settings.roundDuration);
+          const tid = setTimeout(() => {
+            if (!state.offlineMatch || state.currentView !== 'view-playing') return;
+            m.answersByUid[bot.uid] = generateBotAnswers(m.currentLetter, m.settings.categories, bot.difficulty);
+            bot.ready = true;
+            if (m.participants[0].ready) {
+              renderWaitingPills(m.participants, m.answersByUid[state.user.uid], m.settings.categories);
+            }
+          }, delay);
+          state.botTimeouts.push(tid);
+        });
+
+        let lastTick = -1;
+        state.tickInterval = setInterval(() => {
+          const remMs = Math.max(0, m.roundEndsAt - Date.now());
+          const remSec = Math.ceil(remMs / 1000);
+          const pct = Math.max(0, Math.min(100, (remMs / durMs) * 100));
+
+          document.getElementById('hud-seconds').textContent = `${remSec} sn`;
+          const fill = document.getElementById('hud-timer-fill');
+          fill.style.width = `${pct}%`;
+          fill.classList.toggle('urgent', remSec <= 10);
+
+          if (remSec <= 10 && remSec > 0 && remSec !== lastTick) {
+            lastTick = remSec;
+            SoundFX.urgentTick();
+          }
+
+          if (remMs <= 0) {
+            finishOfflinePlayingPhase(false);
+          }
+        }, 250);
+      }
+
+      function markOfflineHumanReady() {
+        const m = state.offlineMatch;
+        if (!m) return;
+        const human = m.participants[0];
+        m.answersByUid[human.uid] = collectPlayingInputs(m.settings.categories);
+        human.ready = true;
+        SoundFX.stamp();
+
+        // In offline mode, human is the only human -> check if user wants to wait or immediately go?
+        // Wait: rule says "bitiren hazırım diyerek bekleme alanına alınabilir; odadaki herkes hazırsa süre beklenmeden geçilir"
+        // Since in single-player vs bots there is only 1 human, all humans are ready -> go directly to review (filling remaining bots)!
+        finishOfflinePlayingPhase(true);
+      }
+
+      async function finishOfflinePlayingPhase(humanAlreadySubmitted) {
+        clearTimers();
+        const m = state.offlineMatch;
+        if (!m) return;
+
+        const human = m.participants[0];
+        if (!humanAlreadySubmitted && !human.ready) {
+          m.answersByUid[human.uid] = collectPlayingInputs(m.settings.categories);
+          human.ready = true;
+        }
+
+        // Fill any bots that hadn't finished yet
+        m.participants.filter(p => p.isBot).forEach(bot => {
+          if (!m.answersByUid[bot.uid]) {
+            m.answersByUid[bot.uid] = generateBotAnswers(m.currentLetter, m.settings.categories, bot.difficulty);
+            bot.ready = true;
+          }
+        });
+
+        // Show review immediately using local dictionary, then asynchronously validate unknown human words via Wikipedia TR
+        renderOfflineReview(true);
+        showView('view-review');
+
+        const humanAns = m.answersByUid[human.uid] || {};
+        const pendingChecks = [];
+        for (const catId of m.settings.categories) {
+          const raw = cleanInputText(humanAns[catId] || '');
+          if (!raw || !isPlausibleWord(raw) || getFirstLetter(raw) !== m.currentLetter) continue;
+          if (findInDictionary(catId, m.currentLetter, raw)) continue;
+          const matchNorm = normalizeForMatch(raw);
+          pendingChecks.push(
+            verifyWordViaWikipedia(catId, m.currentLetter, raw).then(ok => {
+              m.wikiVerifiedMap[`${catId}__${matchNorm}`] = ok;
+            })
+          );
+        }
+
+        if (pendingChecks.length > 0) {
+          await Promise.all(pendingChecks);
+        }
+        if (state.offlineMatch === m && state.currentView === 'view-review') {
+          renderOfflineReview(false);
+        }
+      }
+
+      function renderOfflineReview(checkingRemote = false) {
+        const m = state.offlineMatch;
+        document.getElementById('review-round-num').textContent = m.currentRound;
+        document.getElementById('review-letter').textContent = m.currentLetter;
+        document.getElementById('review-ready-status').innerHTML = checkingRemote
+          ? `<span class="mode-badge badge-amber">${svgIcon('clock', 13)} <span>Bot Karşılaştırması &amp; Sözlük Kontrolü Yapılıyor...</span></span>`
+          : `<span class="mode-badge badge-green">${svgIcon('bot', 13)} <span>Botlarla Karşılaştırma (Kategori Doğrulaması Aktif)</span></span>`;
+
+        const btnConfirm = document.getElementById('btn-confirm-review');
+        btnConfirm.disabled = checkingRemote;
+        btnConfirm.innerHTML = checkingRemote
+          ? 'Doğrulanıyor...'
+          : `${svgIcon('check', 15)} <span>Puanları Hesapla</span>`;
+
+        const evalData = computeRoundEvaluation({
+          letter: m.currentLetter,
+          categories: m.settings.categories,
+          participants: m.participants,
+          answersByUid: m.answersByUid,
+          rejectionsByKey: m.rejectionsByKey,
+          strictCategoryCheck: true,
+          wikiVerifiedMap: m.wikiVerifiedMap
+        });
+
+        renderReviewCards(m.settings.categories, evalData.results, (targetUid, catId, currentlyVoted) => {
+          const key = `${targetUid}__${catId}`;
+          if (!m.rejectionsByKey[key]) m.rejectionsByKey[key] = {};
+          if (currentlyVoted) delete m.rejectionsByKey[key][state.user.uid];
+          else m.rejectionsByKey[key][state.user.uid] = true;
+          renderOfflineReview(false);
+        });
+      }
+
+      function finalizeOfflineRound() {
+        const m = state.offlineMatch;
+        const evalData = computeRoundEvaluation({
+          letter: m.currentLetter,
+          categories: m.settings.categories,
+          participants: m.participants,
+          answersByUid: m.answersByUid,
+          rejectionsByKey: m.rejectionsByKey,
+          strictCategoryCheck: true,
+          wikiVerifiedMap: m.wikiVerifiedMap
+        });
+
+        m.lastRoundTotals = evalData.roundTotals;
+        m.participants.forEach(p => {
+          p.score = (p.score || 0) + (evalData.roundTotals[p.uid] || 0);
+        });
+
+        SoundFX.chime();
+        renderSummaryScreen(m.currentRound, m.settings.totalRounds, m.participants, m.lastRoundTotals, true, 'offline');
+        showView('view-summary');
+      }
+
+      /* =========================================================================
+       * 11. SHARED UI RENDERERS (WHEEL, INPUTS, REVIEW, SUMMARY, PODIUM)
+       * ========================================================================= */
+      function renderDrawingScreen(roundNum, totalRounds, targetLetter, phaseKey) {
+        document.getElementById('draw-round-num').textContent = roundNum;
+        document.getElementById('draw-round-total').textContent = totalRounds;
+        const box = document.getElementById('wheel-letter-box');
+        const sub = document.getElementById('wheel-subtext');
+
+        if (state.lastAnimatedPhaseKey === phaseKey) return;
+        state.lastAnimatedPhaseKey = phaseKey;
+
+        if (state.wheelInterval) clearInterval(state.wheelInterval);
+        box.classList.remove('pop');
+        sub.textContent = 'Harf çarkı dönüyor...';
+
+        let spins = 0;
+        state.wheelInterval = setInterval(() => {
+          spins++;
+          if (spins < 14) {
+            box.textContent = ALL_LETTERS[Math.floor(Math.random() * ALL_LETTERS.length)];
+            SoundFX.tick();
+          } else {
+            clearInterval(state.wheelInterval);
+            state.wheelInterval = null;
+            box.textContent = targetLetter;
+            box.classList.add('pop');
+            sub.textContent = `"${targetLetter}" harfi geldi! Başlıyoruz...`;
+            SoundFX.stamp();
+          }
+        }, 125);
+      }
+
+      function buildPlayingInputs(categories, letter, initialAnswers, draftKey = null) {
+        const wrap = document.getElementById('playing-form-wrap');
+        wrap.innerHTML = '';
+
+        categories.forEach((catId, idx) => {
+          const catObj = CATEGORIES.find(c => c.id === catId) || { id: catId, label: catId, icon: 'book' };
+          const card = document.createElement('div');
+          card.className = 'cat-input-card';
+
+          const val = initialAnswers[catId] || '';
+          card.innerHTML = `
+            <div class="cat-input-label">
+              <span class="icon-inline">${svgIcon(catObj.icon, 15)} <span>${catObj.label}</span></span>
+              <span class="muted" data-start-hint="${catId}" style="font-size:11px;">"${letter}" ile başlamalı</span>
+            </div>
+            <input
+              class="input cat-answer-input"
+              type="text"
+              data-cat-id="${catId}"
+              value="${escapeAttr(val)}"
+              placeholder="${letter} ile başlayan ${catObj.label.toLowerCase()}..."
+              enterkeyhint="${idx === categories.length - 1 ? 'done' : 'next'}"
+              autocomplete="off"
+              autocapitalize="words"
+            />
+          `;
+          wrap.appendChild(card);
+
+          const inp = card.querySelector('input');
+          const updateHint = () => {
+            const v = cleanInputText(inp.value);
+            const hint = card.querySelector(`[data-start-hint="${catId}"]`);
+            card.classList.remove('valid-start', 'bad-start');
+            if (!v) {
+              hint.textContent = `"${letter}" ile başlamalı`;
+              hint.style.color = '';
+            } else if (getFirstLetter(v) === letter) {
+              card.classList.add('valid-start');
+              hint.innerHTML = `${svgIcon('check', 12)} <span>Harf uygun</span>`;
+              hint.style.color = 'var(--stamp-green)';
+            } else {
+              card.classList.add('bad-start');
+              hint.innerHTML = `${svgIcon('x', 12)} <span>"${letter}" ile başlamıyor</span>`;
+              hint.style.color = 'var(--stamp-red)';
+            }
+            updateFilledCounter(categories.length);
+            if (draftKey) {
+              try { localStorage.setItem(draftKey, JSON.stringify(collectPlayingInputs(categories))); } catch {}
+            }
+          };
+
+          inp.addEventListener('input', updateHint);
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const allInputs = Array.from(wrap.querySelectorAll('.cat-answer-input'));
+              if (idx < allInputs.length - 1) {
+                allInputs[idx + 1].focus();
+              } else {
+                document.getElementById('btn-ready-round').click();
+              }
+            }
+          });
+          updateHint();
+        });
+
+        const firstInp = wrap.querySelector('.cat-answer-input');
+        if (firstInp) setTimeout(() => firstInp.focus(), 80);
+      }
+
+      function updateFilledCounter(total) {
+        const inputs = Array.from(document.querySelectorAll('.cat-answer-input'));
+        const filled = inputs.filter(i => cleanInputText(i.value).length > 0).length;
+        document.getElementById('playing-filled-status').textContent = `${filled} / ${total} kategori doldu`;
+      }
+
+      function collectPlayingInputs(categories) {
+        const out = {};
+        categories.forEach(catId => {
+          const inp = document.querySelector(`.cat-answer-input[data-cat-id="${catId}"]`);
+          out[catId] = inp ? cleanInputText(inp.value) : '';
+        });
+        return out;
+      }
+
+      function renderWaitingPills(players, myAnswers, categories) {
+        const pillsEl = document.getElementById('ready-players-pills');
+        pillsEl.innerHTML = players
+          .filter(p => p.isBot || p.online !== false)
+          .map(p => `<span class="mode-badge ${p.ready ? 'badge-green' : 'badge-amber'}">${renderAvatarIcon(p.isBot ? 'bot' : p.avatar, 13)} <span>${escapeHtml(p.nick)}</span> ${p.ready ? svgIcon('check', 13) + ' Hazır' : svgIcon('pen', 13) + ' Yazıyor'}</span>`)
+          .join('');
+
+        const prevEl = document.getElementById('my-submitted-preview');
+        prevEl.innerHTML = `<strong style="font-size:12px;text-transform:uppercase;color:var(--ink-muted);">Gönderdiğin Cevaplar</strong>` +
+          categories.map(catId => {
+            const cat = CATEGORIES.find(c => c.id === catId);
+            const val = myAnswers?.[catId] || '—';
+            return `<div class="row-between mt-8" style="font-size:13px;border-bottom:1px dashed var(--border);padding-bottom:4px;"><span class="icon-inline">${cat ? svgIcon(cat.icon, 14) : ''} <span>${cat?.label || catId}</span></span><strong>${escapeHtml(val)}</strong></div>`;
+          }).join('');
+      }
+
+      function renderReviewCards(categories, resultsByCat, onVoteToggle) {
+        const container = document.getElementById('review-categories-list');
+        container.innerHTML = '';
+
+        categories.forEach(catId => {
+          const catObj = CATEGORIES.find(c => c.id === catId) || { label: catId, icon: 'book' };
+          const rows = resultsByCat[catId] || [];
+
+          const card = document.createElement('div');
+          card.className = 'review-cat-card';
+          card.innerHTML = `
+            <div class="review-cat-header">
+              <span class="icon-inline">${svgIcon(catObj.icon, 16)} <span>${catObj.label}</span></span>
+              <span class="muted" style="font-size:11px;">10 = Benzersiz • 5 = Aynı • 0 = Geçersiz</span>
+            </div>
+          `;
+
+          rows.forEach(entry => {
+            const rowEl = document.createElement('div');
+            const isMine = entry.uid === state.user?.uid;
+            const iVoted = entry.votesObj?.[state.user?.uid] === true;
+
+            let rowClass = 'answer-row';
+            if (entry.rejected) rowClass += ' rejected';
+            else if (entry.duplicate) rowClass += ' duplicate';
+            else rowClass += ' unique-valid';
+            rowEl.className = rowClass;
+
+            const scoreCls = entry.points === 10 ? 'score-10' : entry.points === 5 ? 'score-5' : 'score-0';
+            let statusNote = '';
+            if (!entry.raw) statusNote = 'Boş bırakıldı';
+            else if (!entry.plausible) statusNote = 'Anlamsız veya geçersiz kelime (0 P)';
+            else if (!entry.validStart) statusNote = 'Yanlış harf (0 P)';
+            else if (entry.rejectedByCategory) {
+              statusNote = entry.otherCatHits?.length
+                ? `"${entry.catLabel}" değil (${entry.otherCatHits.join(', ')} kategorisinde)`
+                : `"${entry.catLabel}" kategorisinde doğrulanamadı`;
+            }
+            else if (entry.rejectedByVote) statusNote = `Reddedildi (${entry.rejectCount}/${entry.voterPool} oy)`;
+            else if (entry.duplicate) statusNote = entry.lockedBySystem ? 'Aynı cevap • Sistem Onaylı' : 'Aynı cevap (Çakıştı)';
+            else if (entry.lockedBySystem) statusNote = 'Sistem tarafından doğrulandı';
+            else if (entry.categoryVerified) statusNote = 'Doğrulandı';
+            else statusNote = entry.otherCatHits?.length
+              ? `Şüpheli: "${entry.otherCatHits.join(', ')}" kelimesi olabilir`
+              : 'Sözlük dışı — şüpheli ise reddedilebilir';
+
+            const canVote = entry.validStart && !entry.rejectedByCategory && !entry.lockedBySystem && !isMine && entry.voterPool > 0;
+
+            rowEl.innerHTML = `
+              <div style="min-width:0;flex:1;">
+                <div class="muted icon-inline" style="font-size:11px;font-weight:700;">
+                  ${entry.isBot ? svgIcon('bot', 12) : renderAvatarIcon(entry.avatar, 12)}
+                  <span>${escapeHtml(entry.nick)} ${isMine ? '(Sen)' : ''}</span>
+                  ${!entry.rejected && entry.lockedBySystem ? `<span class="lock-pill">${svgIcon('lock', 11)} Kilitli</span>` : ''}
+                  ${!entry.rejected && entry.validStart && !entry.categoryVerified ? `<span class="suspect-pill">${svgIcon('alert', 11)} Şüpheli</span>` : ''}
+                </div>
+                <div class="answer-word ${entry.rejected ? 'crossed' : ''}">${entry.raw ? escapeHtml(entry.raw) : '<em>(Boş)</em>'}</div>
+                <div class="muted" style="font-size:11px;">${statusNote}</div>
+              </div>
+              <div class="row-gap">
+                ${canVote ? `<button class="vote-btn ${iVoted ? 'voted-reject' : ''}" type="button">${iVoted ? 'Reddedildi' : 'Reddet'}</button>` : ''}
+                <span class="stamp-score ${scoreCls}">+${entry.points}</span>
+              </div>
+            `;
+
+            if (canVote) {
+              rowEl.querySelector('.vote-btn').onclick = () => onVoteToggle(entry.uid, catId, iVoted);
+            }
+            card.appendChild(rowEl);
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      function renderSummaryScreen(roundNum, totalRounds, players, roundTotals, isHost, mode) {
+        document.getElementById('summary-round-num').textContent = roundNum;
+        const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
+
+        const board = document.getElementById('summary-board');
+        board.innerHTML = sorted.map((p, i) => `
+          <div class="podium-row ${i === 0 ? 'rank-1' : ''}">
+            <div class="player-info">
+              <div class="rank-badge ${i < 3 ? `r${i + 1}` : ''}">#${i + 1}</div>
+              <div class="player-avatar ${p.isBot ? 'is-bot' : ''}">${renderAvatarIcon(p.isBot ? 'bot' : p.avatar, 18)}</div>
+              <div>
+                <div class="player-name icon-inline">${escapeHtml(p.nick)} ${p.isBot ? svgIcon('bot', 13) : ''}</div>
+                <div class="muted" style="font-size:11px;">Bu tur: +${roundTotals?.[p.uid] || 0} puan</div>
+              </div>
+            </div>
+            <strong style="font-size:18px;color:var(--pen-blue);">${p.score || 0} P</strong>
+          </div>
+        `).join('');
+
+        const btnNext = document.getElementById('btn-next-round');
+        const waitMsg = document.getElementById('summary-wait-msg');
+        const isLast = roundNum >= totalRounds;
+        btnNext.textContent = isLast ? 'Final Podyumunu Gör →' : 'Sonraki Tura Geç →';
+
+        if (mode === 'offline' || isHost) {
+          btnNext.classList.remove('hidden');
+          waitMsg.classList.add('hidden');
+        } else {
+          btnNext.classList.add('hidden');
+          waitMsg.classList.remove('hidden');
+        }
+      }
+
+      function renderPodiumScreen(players, isHost, mode) {
+        const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const winner = sorted[0];
+        document.getElementById('podium-winner-text').textContent = winner
+          ? `Şampiyon: ${winner.nick} (${winner.score} puan)!`
+          : 'Oyun tamamlandı!';
+
+        document.getElementById('podium-list').innerHTML = sorted.map((p, i) => `
+          <div class="podium-row ${i === 0 ? 'rank-1' : ''}">
+            <div class="player-info">
+              <div class="rank-badge ${i < 3 ? `r${i + 1}` : ''}">${i === 0 ? svgIcon('trophy', 15) : `#${i + 1}`}</div>
+              <div class="player-avatar ${p.isBot ? 'is-bot' : ''}">${renderAvatarIcon(p.isBot ? 'bot' : p.avatar, 18)}</div>
+              <div>
+                <div class="player-name icon-inline">${escapeHtml(p.nick)} ${p.isBot ? svgIcon('bot', 13) : ''}</div>
+                <div class="muted" style="font-size:11px;">${i === 0 ? 'Masa Şampiyonu' : 'Tamamladı'}</div>
+              </div>
+            </div>
+            <strong style="font-size:20px;">${p.score || 0} P</strong>
+          </div>
+        `).join('');
+
+        document.getElementById('btn-play-again').classList.toggle('hidden', mode === 'online' && !isHost);
+      }
+
+      /* =========================================================================
+       * 12. HELPER UTILITIES & EVENT BINDINGS
+       * ========================================================================= */
+      function diffLabel(d) {
+        return d === 'hard' ? 'Zor' : d === 'easy' ? 'Kolay' : 'Orta';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      function renderBotCategoryPicker() {
+        document.getElementById('bot-cat-count').textContent = state.botCategories.length;
+        const container = document.getElementById('bot-cat-picker');
+        container.innerHTML = '';
+        CATEGORIES.forEach(c => {
+          const selected = state.botCategories.includes(c.id);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `cat-chip ${selected ? 'selected' : ''}`;
+          chip.innerHTML = `${svgIcon(c.icon, 15)} <span>${c.label}</span>`;
+          chip.onclick = () => {
+            if (state.botCategories.includes(c.id)) {
+              if (state.botCategories.length <= 3) return showToast('En az 3 kategori seçmelisin.', 'error');
+              state.botCategories = state.botCategories.filter(x => x !== c.id);
+            } else {
+              state.botCategories.push(c.id);
+            }
+            renderBotCategoryPicker();
+          };
+          container.appendChild(chip);
+        });
+      }
+
+      function renderAvatarPickers() {
+        document.querySelectorAll('[data-avatar-picker]').forEach(container => {
+          const target = container.getAttribute('data-avatar-picker');
+          container.innerHTML = '';
+          AVATARS.forEach((av) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isSel = target === 'reg' ? state.selectedRegAvatar === av.id : state.selectedGuestAvatar === av.id;
+            btn.className = `avatar-opt ${isSel ? 'selected' : ''}`;
+            btn.title = av.label;
+            btn.innerHTML = renderAvatarIcon(av.id, 20);
+            btn.onclick = () => {
+              if (target === 'reg') state.selectedRegAvatar = av.id;
+              else state.selectedGuestAvatar = av.id;
+              renderAvatarPickers();
+            };
+            container.appendChild(btn);
+          });
+        });
+      }
+
+      function bindUIEvents() {
+        // Sound button
+        const btnSound = document.getElementById('btn-sound');
+        btnSound.innerHTML = svgIcon(SoundFX.isMuted() ? 'volumeOff' : 'volumeOn', 18);
+        btnSound.onclick = () => {
+          const muted = SoundFX.toggle();
+          btnSound.innerHTML = svgIcon(muted ? 'volumeOff' : 'volumeOn', 18);
+        };
+
+        // Auth tabs
+        document.querySelectorAll('[data-auth-tab]').forEach(tab => {
+          tab.onclick = () => {
+            document.querySelectorAll('[data-auth-tab]').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const which = tab.getAttribute('data-auth-tab');
+            document.getElementById('form-login').classList.toggle('hidden', which !== 'login');
+            document.getElementById('form-register').classList.toggle('hidden', which !== 'register');
+            document.getElementById('form-guest').classList.toggle('hidden', which !== 'guest');
+          };
+        });
+
+        // Login form
+        document.getElementById('form-login').onsubmit = async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('btn-submit-login');
+          setBtnLoading(btn, true, 'Giriş yapılıyor...');
+          await initFirebase();
+          if (!firebaseReady || !fb) {
+            setBtnLoading(btn, false);
+            return showToast('Giriş için internet bağlantısı gerekir (Bot modu için Misafir kullan).', 'error');
+          }
+          const email = document.getElementById('login-email').value.trim();
+          const pass = document.getElementById('login-password').value;
+          authActionPending = true;
+          try {
+            const cred = await fb.authMod.signInWithEmailAndPassword(fb.auth, email, pass);
+            const savedProfile = loadSavedProfile();
+            const nick = cred.user.displayName || savedProfile?.nick || 'Oyuncu';
+            const avatar = normalizeAvatarId(savedProfile?.avatar);
+            state.user = { uid: cred.user.uid, nick, avatar, isGuest: false };
+            saveUserProfile(state.user);
+            onUserSignedIn();
+            syncCrowdsourcedDictionary();
+          } catch (err) {
+            showToast(translateAuthError(err.code), 'error');
+          } finally {
+            authActionPending = false;
+            setBtnLoading(btn, false);
+          }
+        };
+
+        // Register form
+        document.getElementById('form-register').onsubmit = async (e) => {
+          e.preventDefault();
+          const nick = cleanInputText(document.getElementById('reg-nick').value);
+          if (nick.length < 2) return showToast('Rumuz en az 2 karakter olmalı.', 'error');
+          const btn = document.getElementById('btn-submit-register');
+          setBtnLoading(btn, true, 'Hesap oluşturuluyor...');
+          await initFirebase();
+          if (!firebaseReady || !fb) {
+            setBtnLoading(btn, false);
+            return showToast('Kayıt için internet bağlantısı gerekir.', 'error');
+          }
+          const email = document.getElementById('reg-email').value.trim();
+          const pass = document.getElementById('reg-password').value;
+          authActionPending = true;
+          try {
+            saveUserProfile({ uid: '', nick, avatar: state.selectedRegAvatar, isGuest: false });
+            const cred = await fb.authMod.createUserWithEmailAndPassword(fb.auth, email, pass);
+            state.user = { uid: cred.user.uid, nick, avatar: state.selectedRegAvatar, isGuest: false };
+            saveUserProfile(state.user);
+            // Immediately enter home without blocking on updateProfile or dict sync
+            onUserSignedIn();
+            fb.authMod.updateProfile(cred.user, { displayName: nick }).catch(() => {});
+            syncCrowdsourcedDictionary();
+          } catch (err) {
+            showToast(translateAuthError(err.code), 'error');
+          } finally {
+            authActionPending = false;
+            setBtnLoading(btn, false);
+          }
+        };
+
+        // Guest form
+        document.getElementById('form-guest').onsubmit = async (e) => {
+          e.preventDefault();
+          const nick = cleanInputText(document.getElementById('guest-nick').value);
+          if (nick.length < 2) return showToast('Rumuz en az 2 karakter olmalı.', 'error');
+          const btn = document.getElementById('btn-submit-guest');
+          setBtnLoading(btn, true, 'Bağlanıyor...');
+          await initFirebase();
+
+          if (firebaseReady && fb) {
+            authActionPending = true;
+            try {
+              saveUserProfile({ uid: '', nick, avatar: state.selectedGuestAvatar, isGuest: true });
+              const cred = await fb.authMod.signInAnonymously(fb.auth);
+              state.user = { uid: cred.user.uid, nick, avatar: state.selectedGuestAvatar, isGuest: true };
+              saveUserProfile(state.user);
+              onUserSignedIn();
+              fb.authMod.updateProfile(cred.user, { displayName: nick }).catch(() => {});
+              syncCrowdsourcedDictionary();
+            } catch (err) {
+              showToast(translateAuthError(err.code), 'error');
+            } finally {
+              authActionPending = false;
+              setBtnLoading(btn, false);
+            }
+          } else {
+            state.user = { uid: 'local_' + Math.random().toString(36).slice(2, 9), nick, avatar: state.selectedGuestAvatar, isGuest: true };
+            saveUserProfile(state.user);
+            setBtnLoading(btn, false);
+            onUserSignedIn();
+          }
+        };
+
+        // Logout
+        document.getElementById('btn-logout').onclick = async () => {
+          if (state.roomCode) await leaveOnlineRoomExplicit();
+          saveActiveRoomCode(null);
+          localStorage.removeItem(STORAGE_USER_KEY);
+          if (firebaseReady && fb && fb.auth.currentUser) {
+            await fb.authMod.signOut(fb.auth);
+          } else {
+            onUserSignedOut();
+          }
+        };
+
+        // Reconnect Banner
+        document.getElementById('btn-rejoin-room').onclick = () => {
+          const code = localStorage.getItem(STORAGE_ROOM_KEY);
+          if (code) joinOnlineRoom(code);
+        };
+        document.getElementById('btn-dismiss-rejoin').onclick = () => {
+          saveActiveRoomCode(null);
+          document.getElementById('reconnect-banner').classList.add('hidden');
+        };
+
+        // Home navigation
+        document.getElementById('btn-create-room').onclick = createOnlineRoom;
+        document.getElementById('btn-join-room').onclick = () => joinOnlineRoom(document.getElementById('join-code-input').value);
+        document.getElementById('join-code-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') joinOnlineRoom(e.target.value);
+        });
+        document.getElementById('btn-open-bot-setup').onclick = () => {
+          renderBotCategoryPicker();
+          showView('view-bot-setup');
+        };
+
+        // Bot setup
+        document.getElementById('btn-bot-back').onclick = () => showView('view-home');
+        document.getElementById('btn-start-bot-game').onclick = startOfflineBotGame;
+
+        // Category presets
+        document.querySelectorAll('[data-cat-preset]').forEach(btn => {
+          btn.onclick = async () => {
+            const preset = btn.getAttribute('data-cat-preset');
+            const target = btn.getAttribute('data-target');
+            const cats = preset === 'classic'
+              ? ['isim', 'sehir', 'hayvan', 'bitki']
+              : CATEGORIES.map(c => c.id);
+            if (target === 'bot') {
+              state.botCategories = cats;
+              renderBotCategoryPicker();
+            } else if (target === 'lobby' && state.roomData?.hostUid === state.user?.uid) {
+              await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${state.roomCode}/settings`), { categories: cats });
+            }
+          };
+        });
+
+        // Lobby controls
+        document.getElementById('btn-copy-code').onclick = () => {
+          navigator.clipboard?.writeText(state.roomCode || '');
+          showToast('Oda kodu kopyalandı!', 'success');
+        };
+        document.getElementById('btn-copy-link').onclick = () => {
+          const url = `${window.location.origin}${window.location.pathname}?oda=${state.roomCode}`;
+          navigator.clipboard?.writeText(url);
+          showToast('Davet linki kopyalandı!', 'success');
+        };
+        document.getElementById('btn-leave-lobby').onclick = leaveOnlineRoomExplicit;
+
+        document.getElementById('btn-lobby-add-bot').onclick = async () => {
+          const room = state.roomData;
+          if (!room || room.hostUid !== state.user.uid) return;
+          const players = Object.values(room.players || {});
+          if (players.length >= 4) return showToast('Oda zaten 4 kişi.', 'error');
+
+          const diff = document.getElementById('lobby-add-bot-diff').value || 'medium';
+          const pool = BOT_PROFILES[diff] || BOT_PROFILES.medium;
+          const existingBotCount = players.filter(p => p.isBot).length;
+          const prof = pool[existingBotCount % pool.length];
+          const botUid = `bot_${Date.now().toString(36)}_${Math.floor(Math.random() * 99)}`;
+
+          await fb.dbMod.set(fb.dbMod.ref(fb.db, `rooms/${room.code}/players/${botUid}`), {
+            uid: botUid,
+            nick: prof.nick,
+            avatar: prof.avatar,
+            isBot: true,
+            difficulty: diff,
+            joinedAt: fb.dbMod.serverTimestamp(),
+            online: true,
+            score: 0,
+            ready: false,
+            reviewDone: true
+          });
+        };
+
+        document.getElementById('lobby-rounds').onchange = (e) => {
+          if (state.roomData?.hostUid === state.user?.uid) {
+            fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${state.roomCode}/settings`), { totalRounds: Number(e.target.value) });
+          }
+        };
+        document.getElementById('lobby-duration').onchange = (e) => {
+          if (state.roomData?.hostUid === state.user?.uid) {
+            fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${state.roomCode}/settings`), { roundDuration: Number(e.target.value) });
+          }
+        };
+        document.getElementById('lobby-exclude-hard').onchange = (e) => {
+          if (state.roomData?.hostUid === state.user?.uid) {
+            fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${state.roomCode}/settings`), { excludeHardLetters: e.target.checked });
+          }
+        };
+
+        document.getElementById('btn-start-online-game').onclick = () => {
+          const room = state.roomData;
+          if (!room || room.hostUid !== state.user.uid) return;
+          if ((room.settings?.categories || []).length < 3) return showToast('En az 3 kategori seçmelisin.', 'error');
+          if (Object.keys(room.players || {}).length < 2) return showToast('Başlamak için en az 2 katılımcı (veya 1 bot) gerekir.', 'error');
+          startOnlineRound(room, 1);
+        };
+
+        // Playing controls
+        document.getElementById('btn-ready-round').onclick = () => {
+          if (state.mode === 'offline') markOfflineHumanReady();
+          else submitOnlineRoundAnswers(true);
+        };
+
+        document.getElementById('btn-leave-midgame').onclick = () => {
+          clearTimers();
+          if (state.mode === 'offline') {
+            state.offlineMatch = null;
+            state.mode = null;
+            showView('view-home');
+          } else {
+            leaveOnlineRoomExplicit();
+          }
+        };
+
+        // Review confirm
+        document.getElementById('btn-confirm-review').onclick = async () => {
+          if (state.mode === 'offline') {
+            finalizeOfflineRound();
+          } else if (state.roomData && state.user) {
+            SoundFX.stamp();
+            await fb.dbMod.update(
+              fb.dbMod.ref(fb.db, `rooms/${state.roomCode}/players/${state.user.uid}`),
+              { reviewDone: true }
+            );
+          }
+        };
+
+        // Summary next round
+        document.getElementById('btn-next-round').onclick = async () => {
+          if (state.mode === 'offline') {
+            nextOfflineRound();
+          } else if (state.roomData && state.roomData.hostUid === state.user.uid) {
+            const room = state.roomData;
+            const r = room.game.currentRound;
+            if (r >= room.settings.totalRounds) {
+              await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${room.code}`), { status: 'finished' });
+            } else {
+              await startOnlineRound(room, r + 1);
+            }
+          }
+        };
+
+        // Podium buttons
+        document.getElementById('btn-play-again').onclick = async () => {
+          if (state.mode === 'offline') {
+            state.offlineMatch = null;
+            showView('view-bot-setup');
+          } else if (state.roomData && state.roomData.hostUid === state.user.uid) {
+            const room = state.roomData;
+            const updates = {
+              status: 'lobby',
+              game: null
+            };
+            Object.keys(room.players || {}).forEach(uid => {
+              updates[`players/${uid}/score`] = 0;
+              updates[`players/${uid}/ready`] = false;
+              updates[`players/${uid}/reviewDone`] = false;
+            });
+            await fb.dbMod.update(fb.dbMod.ref(fb.db, `rooms/${room.code}`), updates);
+          }
+        };
+
+        document.getElementById('btn-podium-home').onclick = () => {
+          if (state.mode === 'online') {
+            leaveOnlineRoomExplicit();
+          } else {
+            state.offlineMatch = null;
+            state.mode = null;
+            showView('view-home');
+          }
+        };
+
+        // Visibility & network recovery for mobile tab switching (60s grace support)
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && state.roomCode && state.user && firebaseReady) {
+            reassertOnlinePresence();
+          }
+        });
+        window.addEventListener('online', () => {
+          if (state.roomCode && state.user && firebaseReady) {
+            reassertOnlinePresence();
+          }
+        });
+      }
+
+      /* =========================================================================
+       * 13. BOOTSTRAP
+       * ========================================================================= */
+      loadCachedDict();
+      renderAvatarPickers();
+      renderBotCategoryPicker();
+      bindUIEvents();
+      initFirebase();
+    })();
+  </script>
+</body>
+</html>
