@@ -1,0 +1,25 @@
+name: İsim Şehir — Otomatik Sözlük Güncelleme
+
+on:
+  schedule:
+    # Her 2 günde bir TSİ 06:00'da (UTC 03:00) çalışır
+    - cron: '0 3 */2 * *'
+  workflow_dispatch: # GitHub Actions sekmesinden tek tıkla elle çalıştırma
+
+jobs:
+  sync-dictionary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: Node.js Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Yeni Kelimeleri Çek ve Yalnızca Farkı Firebase'e Aktar
+        env:
+          FIREBASE_DB_URL: https://isimsehir-3df7a-default-rtdb.europe-west1.firebasedatabase.app
+          FIREBASE_AUTH_TOKEN: ${{ secrets.FIREBASE_AUTH_TOKEN }}
+        run: node fetch-dictionary.js --push
